@@ -229,7 +229,7 @@ type
     asCSVImportSeparator, asCSVImportEncloser, asCSVImportTerminator, asCSVImportFieldEscaper, asCSVImportWindowWidth, asCSVImportWindowHeight,
     asCSVImportFilename, asCSVImportFieldsEnclosedOptionally, asCSVImportIgnoreLines, asCSVImportLowPriority, asCSVImportLocalNumbers,
     asCSVImportDuplicateHandling, asCSVImportParseMethod, asCSVKeepDialogOpen,
-    asUpdatecheck, asUpdatecheckInterval, asUpdatecheckLastrun, asUpdateCheckWindowWidth, asUpdateCheckWindowHeight,
+    asUpdatecheck, asUpdatecheckInterval, asUpdatecheckLastrun,
     asTableToolsWindowWidth, asTableToolsWindowHeight, asTableToolsTreeWidth,
     asTableToolsFindTextTab, asTableToolsFindText, asTableToolsFindSQL, asTableToolsDatatype, asTableToolsFindCaseSensitive, asTableToolsFindMatchType, asFileImportWindowWidth, asFileImportWindowHeight,
     asEditVarWindowWidth, asEditVarWindowHeight, asUsermanagerWindowWidth, asUsermanagerWindowHeight, asUsermanagerListWidth,
@@ -4303,8 +4303,6 @@ begin
   InitSetting(asUpdatecheck,                      'Updatecheck',                           0, True);
   InitSetting(asUpdatecheckInterval,              'UpdatecheckInterval',                   3);
   InitSetting(asUpdatecheckLastrun,               'UpdatecheckLastrun',                    0, False, DateToStr(DateTimeNever));
-  InitSetting(asUpdateCheckWindowWidth,           'UpdateCheckWindowWidth',                400);
-  InitSetting(asUpdateCheckWindowHeight,          'UpdateCheckWindowHeight',               460);
   InitSetting(asTableToolsWindowWidth,            'TableTools_WindowWidth',                800);
   InitSetting(asTableToolsWindowHeight,           'TableTools_WindowHeight',               420);
   InitSetting(asTableToolsTreeWidth,              'TableTools_TreeWidth',                  300);

@@ -1,18 +1,16 @@
 object frmUpdateCheck: TfrmUpdateCheck
   Left = 0
-  Height = 240
+  Height = 420
   Top = 0
-  Width = 360
+  Width = 460
+  BorderStyle = bsDialog
   Caption = 'Check for updates ...'
-  ClientHeight = 240
-  ClientWidth = 360
+  ClientHeight = 420
+  ClientWidth = 460
   Color = clBtnFace
-  Constraints.MinHeight = 240
-  Constraints.MinWidth = 300
   Position = poOwnerFormCenter
   LCLVersion = '4.8.0.0'
   OnCreate = FormCreate
-  OnDestroy = FormDestroy
   OnShow = FormShow
   object lblStatus: TLabel
     AnchorSideLeft.Control = Owner
@@ -22,7 +20,7 @@ object frmUpdateCheck: TfrmUpdateCheck
     AnchorSideBottom.Side = asrBottom
     Left = 5
     Height = 15
-    Top = 220
+    Top = 400
     Width = 45
     Anchors = [akLeft, akBottom]
     BorderSpacing.Around = 5
@@ -35,9 +33,9 @@ object frmUpdateCheck: TfrmUpdateCheck
     AnchorSideRight.Side = asrBottom
     AnchorSideBottom.Control = Owner
     AnchorSideBottom.Side = asrBottom
-    Left = 249
+    Left = 349
     Height = 25
-    Top = 210
+    Top = 390
     Width = 106
     Anchors = [akRight, akBottom]
     BorderSpacing.Around = 5
@@ -47,7 +45,7 @@ object frmUpdateCheck: TfrmUpdateCheck
     ModalResult = 2
     TabOrder = 2
   end
-  object groupRelease: TGroupBox
+  object HtmlRelease: TIpHtmlPanel
     AnchorSideLeft.Control = Owner
     AnchorSideTop.Control = btnDonate
     AnchorSideTop.Side = asrBottom
@@ -55,52 +53,15 @@ object frmUpdateCheck: TfrmUpdateCheck
     AnchorSideRight.Side = asrBottom
     AnchorSideBottom.Control = btnCancel
     Left = 5
-    Height = 121
+    Height = 301
     Top = 84
-    Width = 350
+    Width = 450
     Anchors = [akTop, akLeft, akRight, akBottom]
     BorderSpacing.Around = 5
-    Caption = 'Official release'
-    ClientHeight = 101
-    ClientWidth = 346
-    ParentBackground = False
+    BorderStyle = bsSingle
+    FlagErrors = False
     TabOrder = 1
-    object memoRelease: TMemo
-      AnchorSideLeft.Control = groupRelease
-      AnchorSideTop.Control = groupRelease
-      AnchorSideRight.Control = groupRelease
-      AnchorSideRight.Side = asrBottom
-      AnchorSideBottom.Control = LinkLabelRelease
-      Left = 5
-      Height = 71
-      Top = 5
-      Width = 336
-      Anchors = [akTop, akLeft, akRight, akBottom]
-      BorderSpacing.Around = 5
-      BorderStyle = bsNone
-      Color = clBtnFace
-      Lines.Strings = (
-        'memoRelease'
-      )
-      ReadOnly = True
-      ScrollBars = ssVertical
-      TabOrder = 0
-    end
-    object LinkLabelRelease: TLabel
-      AnchorSideLeft.Control = groupRelease
-      AnchorSideBottom.Control = groupRelease
-      AnchorSideBottom.Side = asrBottom
-      Cursor = crHandPoint
-      Left = 5
-      Height = 15
-      Top = 81
-      Width = 118
-      Anchors = [akLeft, akBottom]
-      BorderSpacing.Around = 5
-      Caption = 'Download new release'
-      PopupMenu = popupDownloadRelease
-      OnClick = LinkLabelReleaseLinkClick
-    end
+    OnHotClick = HtmlReleaseHotClick
   end
   object btnDonate: TBitBtn
     AnchorSideLeft.Control = Owner
@@ -110,21 +71,12 @@ object frmUpdateCheck: TfrmUpdateCheck
     Left = 5
     Height = 74
     Top = 5
-    Width = 350
+    Width = 450
     Anchors = [akTop, akLeft, akRight]
     BorderSpacing.Around = 5
     Caption = 'Donate'
     Images = MainForm.ImageListMain
     ImageIndex = 185
     TabOrder = 0
-  end
-  object popupDownloadRelease: TPopupMenu
-    Left = 32
-    Top = 116
-    object CopydownloadURL1: TMenuItem
-      Caption = 'Copy to clipboard'
-      ImageIndex = 3
-      OnClick = CopydownloadURL1Click
-    end
   end
 end
