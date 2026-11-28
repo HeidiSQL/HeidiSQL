@@ -229,7 +229,7 @@ type
     asCSVImportSeparator, asCSVImportEncloser, asCSVImportTerminator, asCSVImportFieldEscaper, asCSVImportWindowWidth, asCSVImportWindowHeight,
     asCSVImportFilename, asCSVImportFieldsEnclosedOptionally, asCSVImportIgnoreLines, asCSVImportLowPriority, asCSVImportLocalNumbers,
     asCSVImportDuplicateHandling, asCSVImportParseMethod, asCSVKeepDialogOpen,
-    asUpdatecheck, asUpdatecheckBuilds, asUpdatecheckInterval, asUpdatecheckLastrun, asUpdateCheckWindowWidth, asUpdateCheckWindowHeight,
+    asUpdatecheck, asUpdatecheckInterval, asUpdatecheckLastrun, asUpdateCheckWindowWidth, asUpdateCheckWindowHeight,
     asTableToolsWindowWidth, asTableToolsWindowHeight, asTableToolsTreeWidth,
     asTableToolsFindTextTab, asTableToolsFindText, asTableToolsFindSQL, asTableToolsDatatype, asTableToolsFindCaseSensitive, asTableToolsFindMatchType, asFileImportWindowWidth, asFileImportWindowHeight,
     asEditVarWindowWidth, asEditVarWindowHeight, asUsermanagerWindowWidth, asUsermanagerWindowHeight, asUsermanagerListWidth,
@@ -4300,8 +4300,7 @@ begin
   InitSetting(asCSVImportDuplicateHandling,       'CSVImportDuplicateHandling',            2);
   InitSetting(asCSVImportParseMethod,             'CSVImportParseMethod',                  0);
   InitSetting(asCSVKeepDialogOpen,                'CSVKeepDialogOpen',                     0, False);
-  InitSetting(asUpdatecheck,                      'Updatecheck',                           0, False);
-  // Removed: InitSetting(asUpdatecheckBuilds,                'UpdatecheckBuilds',                     0, False);
+  InitSetting(asUpdatecheck,                      'Updatecheck',                           0, True);
   InitSetting(asUpdatecheckInterval,              'UpdatecheckInterval',                   3);
   InitSetting(asUpdatecheckLastrun,               'UpdatecheckLastrun',                    0, False, DateToStr(DateTimeNever));
   InitSetting(asUpdateCheckWindowWidth,           'UpdateCheckWindowWidth',                400);
@@ -4344,7 +4343,7 @@ begin
   InitSetting(asConnectCount,                     'ConnectCount',                          0, False, '', True);
   InitSetting(asRefusedCount,                     'RefusedCount',                          0, False, '', True);
   InitSetting(asSessionCreated,                   'SessionCreated',                        0, False, '', True);
-  InitSetting(asDoUsageStatistics,                'DoUsageStatistics',                     0, False);
+  InitSetting(asDoUsageStatistics,                'DoUsageStatistics',                     0, True);
   InitSetting(asLastUsageStatisticCall,           'LastUsageStatisticCall',                0, False, DateToStr(DateTimeNever));
   InitSetting(asWheelZoom,                        'WheelZoom',                             0, True);
   InitSetting(asDisplayBars,                      'DisplayBars',                           0, true);

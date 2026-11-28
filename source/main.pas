@@ -2351,7 +2351,7 @@ begin
       try
         frm.ReadCheckFile;
         // Show the dialog if release is available
-        if frm.LinkLabelRelease.Enabled then
+        if frm.UpdateAvailable then
           frm.ShowModal;
       except
         on E:Exception do

@@ -33,11 +33,14 @@ type
     SLinkChangelog = 'changelog';
   private
     { Private declarations }
+    FCheckFileRead: Boolean;
+    FUpdateAvailable: Boolean;
     procedure Status(txt: String);
     function GetLinkUrl(Sender: TObject; LinkType: String): String;
   public
     { Public declarations }
     procedure ReadCheckFile;
+    property UpdateAvailable: Boolean read FUpdateAvailable;
   end;
 
 
@@ -82,13 +85,12 @@ begin
   Caption := f_('Check for %s updates', [APPNAME]) + ' ...';
   Screen.Cursor := crHourglass;
   try
-    Status(_('Downloading check file')+' ...');
-    ReadCheckFile;
-    // Developer versions probably have "unknown" (0) as revision,
-    // which makes it impossible to compare the revisions.
-    if AppVerRevision = 0 then
-      Status(_('Error: Cannot determine current revision. Using a developer version?'))
-    else if groupRelease.Enabled then
+    // The automatic check on startup has already downloaded the file
+    if not FCheckFileRead then begin
+      Status(_('Downloading check file')+' ...');
+      ReadCheckFile;
+    end;
+    if FUpdateAvailable then
       Status(_('Updates available.'))
     else
       Status(f_('Your %s is up-to-date (no update available).', [APPNAME]));
@@ -106,6 +108,22 @@ end;
   Parse check file for updated version + release
 }
 procedure TfrmUpdateCheck.ReadCheckFile;
+
+  // Major and minor part of a version string like "12.22" or "12.22.1.0",
+  // combined into one comparable number
+  function MajorMinor(Version: String): Integer;
+  var
+    Parts: TStringList;
+  begin
+    Parts := Explode('.', Version);
+    Result := 0;
+    if Parts.Count > 0 then
+      Result := StrToIntDef(Parts[0], 0) * 10000;
+    if Parts.Count > 1 then
+      Result := Result + StrToIntDef(Parts[1], 0);
+    Parts.Free;
+  end;
+
 var
   CheckfileDownload: THttpDownLoad;
   CheckFilename, TaskXmlFile: String;
@@ -118,6 +136,7 @@ const
 begin
   // Init GUI controls
   memoRelease.Clear;
+  FUpdateAvailable := False;
 
   // Prepare download
   CheckfileDownload := THttpDownload.Create(Self);
@@ -134,6 +153,8 @@ begin
   Ini := TIniFile.Create(CheckFilename);
   if Ini.SectionExists(INISECT_RELEASE) then begin
     ReleaseVersion := Ini.ReadString(INISECT_RELEASE, 'Version', 'unknown');
+    // Only major.minor counts, revisions are not compared
+    FUpdateAvailable := MajorMinor(ReleaseVersion) > MajorMinor(AppVersion);
     if AppSettings.PortableMode then
       ReleasePackage := 'portable'
     else
@@ -154,9 +175,11 @@ begin
       memoRelease.Font.Color := GetThemeColor(clWindowText);
   end;
 
+  Ini.Free;
   if FileExists(CheckFilename) then
     DeleteFile(CheckFilename);
   FreeAndNil(CheckfileDownload);
+  FCheckFileRead := True;
 end;
 
 
