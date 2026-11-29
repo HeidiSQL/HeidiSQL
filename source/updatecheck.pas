@@ -72,6 +72,13 @@ begin
     HtmlRelease.DefaultFontSize := 9;
   HtmlRelease.BgColor := GetThemeColor(clWindow);
   HtmlRelease.TextColor := GetThemeColor(clWindowText);
+  // Readable link color on dark and light background, same as on updatecheck-info.php
+  if ThemeIsDark then
+    HtmlRelease.LinkColor := $FFB46C
+  else
+    HtmlRelease.LinkColor := $C06000;
+  HtmlRelease.VLinkColor := HtmlRelease.LinkColor;
+  HtmlRelease.ALinkColor := HtmlRelease.LinkColor;
 end;
 
 {**
@@ -231,7 +238,10 @@ var
   ReleasePackage: String;
 begin
   Result := '<html><body bgcolor="' + HtmlColor(GetThemeColor(clWindow)) + '"'+
-    ' text="' + HtmlColor(GetThemeColor(clWindowText)) + '">';
+    ' text="' + HtmlColor(GetThemeColor(clWindowText)) + '"' +
+    ' link="' + HtmlColor(HtmlRelease.LinkColor) + '"' +
+    ' vlink="' + HtmlColor(HtmlRelease.LinkColor) + '"' +
+    ' alink="' + HtmlColor(HtmlRelease.LinkColor) + '">';
   if FReleaseVersion <> '' then begin
     if AppSettings.PortableMode then
       ReleasePackage := 'portable'
