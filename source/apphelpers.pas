@@ -369,7 +369,6 @@ type
   function encrypt(str: String): String;
   function decrypt(str: String): String;
   function HTMLSpecialChars(str: String): String;
-  function EncodeURLParam(const Value: String): String;
   procedure StreamWrite(S: TStream; Text: String = '');
   // Play the system sound for the given MB_ICON* constant (from LCLType) on Windows,
   // like Delphi's MessageBeep. Plain beep on other platforms.
@@ -758,23 +757,6 @@ begin
   result := StringReplace(str, '&', '&amp;', [rfReplaceAll]);
   result := StringReplace(result, '<', '&lt;', [rfReplaceAll]);
   result := StringReplace(result, '>', '&gt;', [rfReplaceAll]);
-end;
-
-
-function EncodeURLParam(const Value: String): String;
-var
-  c: Char;
-const
-  UnsafeChars: String = '*<>#%"{}|\^[]`?&+;';
-begin
-  // Encode critical chars in url parameter
-  Result := '';
-  for c in Value do begin
-    if (Pos(c, UnsafeChars)>0) or (Ord(c) < 33) or (Ord(c) > 128) then
-      Result := Result + '%'+IntToHex(Ord(c), 2)
-    else
-      Result := Result + c;
-  end;
 end;
 
 
@@ -2519,7 +2501,7 @@ begin
       Dialog.MainIcon := tdiError;
       {$IFDEF WINDOWS}
       WebSearchUrl := AppSettings.ReadString(asWebSearchBaseUrl);
-      WebSearchUrl := StringReplace(WebSearchUrl, '%query', EncodeURLParam(Copy(Msg, 1, 1000)), []);
+      WebSearchUrl := StringReplace(WebSearchUrl, '%query', EncodeURLElement(Copy(Msg, 1, 1000)), []);
       rx := TRegExpr.Create;
       rx.Expression := 'https?://(www\.)?([^/]+)/';
       if rx.Exec(WebSearchUrl) then
@@ -3026,7 +3008,7 @@ begin
     Place := 'unhandled-'+Sender.ClassName;
   if not Anchor.IsEmpty then
     Anchor := '#'+Anchor;
-  ShellExec(APPDOMAIN+'help.php?place='+EncodeURLParam(Place)+Anchor);
+  ShellExec(APPDOMAIN+'help.php?place='+EncodeURLElement(Place)+Anchor);
 end;
 
 function IsPortFree(APort: Word; const AIP: string = '127.0.0.1'): Boolean;

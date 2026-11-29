@@ -81,7 +81,7 @@ type
 
 implementation
 
-uses apphelpers, main;
+uses apphelpers, main, fphttpclient;
 
 {$I const.inc}
 
@@ -295,7 +295,7 @@ procedure TfrmSQLhelp.ButtonOnlinehelpClick(Sender: TObject);
 begin
   // Link/redirect to mysql.com for further help
   ShellExec(APPDOMAIN + 'sqlhelp.php?mysqlversion='+inttostr(FConnection.ServerVersionInt)+
-    '&keyword='+EncodeURLParam(keyword));
+    '&keyword='+EncodeURLElement(keyword));
 end;
 
 

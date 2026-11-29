@@ -41,7 +41,7 @@ type
 
 implementation
 
-uses main, dbconnection, StrUtils;
+uses main, dbconnection, StrUtils, fphttpclient;
 
 {$R *.lfm}
 
@@ -154,7 +154,7 @@ begin
   // Prepare download
   CheckfileDownload := THttpDownload.Create(Self);
   CheckfileDownload.TimeOut := 5;
-  CheckfileDownload.URL := APPDOMAIN+'updatecheck.php?r='+IntToStr(AppVerRevision)+'&bits='+IntToStr(GetExecutableBits)+'&os='+EncodeURLParam(GetOS.ToLower)+'&t='+EncodeURLParam(DateTimeToStr(Now));
+  CheckfileDownload.URL := APPDOMAIN+'updatecheck.php?r='+IntToStr(AppVerRevision)+'&bits='+IntToStr(GetExecutableBits)+'&os='+EncodeURLElement(GetOS.ToLower)+'&t='+EncodeURLElement(DateTimeToStr(Now));
   CheckFilename := GetTempDir + APPNAME + '_updatecheck.ini';
 
   try
@@ -221,11 +221,11 @@ begin
   if Lang = '' then
     Lang := SysLanguage;
   Result := APPDOMAIN + 'updatecheck-info.php' +
-    '?v=' + EncodeURLParam(AppVersion) +
-    '&os=' + EncodeURLParam(GetOS.ToLower) +
+    '?v=' + EncodeURLElement(AppVersion) +
+    '&os=' + EncodeURLElement(GetOS.ToLower) +
     '&bits=' + IntToStr(GetExecutableBits) +
     '&portable=' + IfThen(AppSettings.PortableMode, '1', '0') +
-    '&lang=' + EncodeURLParam(Lang) +
+    '&lang=' + EncodeURLElement(Lang) +
     '&dark=' + IfThen(ThemeIsDark, '1', '0');
 end;
 
@@ -283,8 +283,8 @@ begin
     DownloadParam := 'download=installer';
   end;
   Result := APPDOMAIN + 'download.php?' + DownloadParam +
-    '&place=' + EncodeURLParam(HtmlRelease.Name) +
-    '&os=' + EncodeURLParam(GetOS.ToLower);
+    '&place=' + EncodeURLElement(HtmlRelease.Name) +
+    '&os=' + EncodeURLElement(GetOS.ToLower);
 end;
 
 

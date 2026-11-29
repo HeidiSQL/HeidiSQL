@@ -48,7 +48,7 @@ type
 implementation
 
 uses
-  main, apphelpers, generic_types;
+  main, apphelpers, generic_types, fphttpclient;
 
 {$R *.lfm}
 
@@ -124,13 +124,13 @@ begin
   lnklblCompiler.Caption := GetCompilerVersion;
   lnklblCompiler.Hint := 'https://www.lazarus-ide.org/?utm_source='+APPNAME;
   lnklblWebpage.Caption := APPDOMAIN;
-  lnklblWebpage.Hint := APPDOMAIN+'?place='+EncodeURLParam(lnklblWebpage.Name);
+  lnklblWebpage.Hint := APPDOMAIN+'?place='+EncodeURLElement(lnklblWebpage.Name);
 
   lnklblCompiler.Font.Style := lnklblCompiler.Font.Style + [fsUnderline];
   lnklblWebpage.Font.Style := lnklblWebpage.Font.Style + [fsUnderline];
   lnklblCredits.Font.Style := lnklblCredits.Font.Style + [fsUnderline];
 
-  ImageHeidisql.Hint := APPDOMAIN+'?place='+EncodeURLParam(ImageHeidisql.Name);
+  ImageHeidisql.Hint := APPDOMAIN+'?place='+EncodeURLElement(ImageHeidisql.Name);
   lblEnvironment.Caption := _('Environment:') + ' ' + GetOS;
 
   Screen.Cursor := crDefault;
