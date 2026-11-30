@@ -54,6 +54,8 @@ uses main;
 procedure TfrmCustomizeHighlighter.SaveSettings(Sender: TObject);
 begin
   // Save highlighter settings
+  if not Assigned(FHighlighter) then
+    Exit;
   FHighlighter.SaveToFile(AppSettings.DirnameHighlighters + FHighlighter.LanguageName + '.ini');
   if Assigned(FOnChange) then
     FOnChange(Self);
@@ -82,8 +84,7 @@ var
 begin
   // Highlighter selected
   listboxAttributes.Clear;
-  if Assigned(FHighlighter) then
-    FHighlighter.Free;
+  FreeAndNil(FHighlighter);
   Highlighters := SynEditHighlighter.GetPlaceableHighlighters;
   for i:=0 to Highlighters.Count-1 do begin
     if Highlighters[i].GetLanguageName = comboHighlighter.Text then begin
@@ -91,6 +92,8 @@ begin
       Break;
     end;
   end;
+  if not Assigned(FHighlighter) then
+    Exit;
   FHighlighter.LoadFromFile(AppSettings.DirnameHighlighters + FHighlighter.GetLanguageName + '.ini');
   for i:=0 to FHighlighter.AttrCount-1 do begin
     listboxAttributes.Items.Add(FHighlighter.Attribute[i].Name);
@@ -191,7 +194,10 @@ end;
 
 function TfrmCustomizeHighlighter.GetFriendlyLanguageName: String;
 begin
-  Result := FHighlighter.GetLanguageName;
+  if Assigned(FHighlighter) then
+    Result := FHighlighter.GetLanguageName
+  else
+    Result := '';
 end;
 
 

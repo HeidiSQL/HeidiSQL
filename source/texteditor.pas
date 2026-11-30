@@ -317,10 +317,18 @@ end;
 procedure TfrmTextEditor.btnCustomizeHighlighterClick(Sender: TObject);
 var
   Dialog: TfrmCustomizeHighlighter;
+  Highlighters: TSynHighlighterList;
 begin
   // let user customize highlighter colors
   Dialog := TfrmCustomizeHighlighter.Create(Self);
-  Dialog.FriendlyLanguageName := MemoText.Highlighter.GetLanguageName;
+  if Assigned(MemoText.Highlighter) then
+    Dialog.FriendlyLanguageName := MemoText.Highlighter.GetLanguageName
+  else begin
+    // Plain "Text" has no highlighter, preselect the first one
+    Highlighters := SynEditHighlighter.GetPlaceableHighlighters;
+    if Highlighters.Count > 0 then
+      Dialog.FriendlyLanguageName := Highlighters[0].GetLanguageName;
+  end;
   Dialog.OnChange := CustomizeHighlighterChanged;
   Dialog.ShowModal;
   Dialog.Free;
