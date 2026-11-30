@@ -7,7 +7,7 @@ interface
 uses
   Winapi.Windows, Vcl.Forms, Vcl.Graphics, Winapi.Messages, VirtualTrees, VirtualTrees.BaseTree, VirtualTrees.Types, Vcl.ComCtrls, System.SysUtils, System.Classes,
   Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.CheckLst, Vcl.Controls, System.Types, Vcl.Dialogs, Vcl.Menus, Vcl.Mask, System.DateUtils, System.Math,
-  dbconnection, dbstructures, apphelpers, texteditor, bineditor, gnugettext,
+  dbconnection, dbstructures, apphelpers, texteditor, gnugettext,
   System.StrUtils, System.UITypes, SynRegExpr, Vcl.Themes, extra_controls, System.TypInfo;
 
 type
@@ -69,9 +69,9 @@ type
 
   THexEditorLink = class(TBaseGridEditorLink)
   private
-    FForm: TfrmBinEditor;
+    FForm: TfrmTextEditor;
   public
-    MaxLength: Integer;
+    MaxLength: Int64;
     TitleText: String;
     constructor Create(Tree: TVirtualStringTree; AllowEdit: Boolean; Col: TTableColumn); override;
     destructor Destroy; override;
@@ -506,7 +506,6 @@ end;
 destructor THexEditorLink.Destroy;
 begin
   inherited;
-  FForm.Close;
   FreeAndNil(FForm);
 end;
 
@@ -517,35 +516,48 @@ begin
   if not Result then
     Exit;
 
-  // Create the text editor form
-  FForm := TfrmBinEditor.Create(Ftree);
-  FForm.SetFont(FCellFont);
+  // Create the text editor form in hex mode
+  FForm := TfrmTextEditor.Create(Ftree);
+  FForm.HexMode := True;
+  FForm.SetFont(MainForm.SynMemoQuery.Font);
+  FForm.SetMaxLength(MaxLength);
   FForm.SetText(FCellText);
   FForm.SetTitleText(TitleText);
-  FForm.SetMaxLength(MaxLength);
-  FForm.memoText.ReadOnly := not FAllowEdit;
+  FForm.MemoText.ReadOnly := not FAllowEdit;
 end;
 
 
 function THexEditorLink.BeginEdit: Boolean; stdcall;
+var
+  VT: TVirtualStringTree;
+  DoApply: Boolean;
 begin
   Result := inherited BeginEdit;
-  if Result then
-    FForm.ShowModal;
+  if Result then begin
+    // Editor form returns mrYes when changes should be applied. End the edit
+    // asynchronously, as doing that here would free this link while BeginEdit
+    // is still running.
+    DoApply := FForm.ShowModal = mrYes;
+    VT := FTree;
+    TThread.ForceQueue(nil, procedure
+      begin
+        if DoApply then
+          VT.EndEditNode
+        else
+          VT.CancelEditNode;
+      end);
+  end;
 end;
 
 
 function THexEditorLink.CancelEdit: Boolean;
 begin
   Result := inherited CancelEdit;
-  if Result then
-    FForm.Close;
 end;
 
 
 function THexEditorLink.EndEdit: Boolean; stdcall;
 begin
-  FForm.Close;
   FModified := FForm.Modified;
   Result := EndEditHelper(FForm.GetText);
 end;

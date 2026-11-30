@@ -208,9 +208,6 @@
         <DCCReference Include="..\..\source\texteditor.pas">
             <Form>frmTextEditor</Form>
         </DCCReference>
-        <DCCReference Include="..\..\source\bineditor.pas">
-            <Form>frmBinEditor</Form>
-        </DCCReference>
         <DCCReference Include="..\..\source\grideditlinks.pas"/>
         <DCCReference Include="..\..\source\routine_editor.pas">
             <Form>frmRoutineEditor</Form>

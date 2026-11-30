@@ -6779,3 +6779,12 @@ msgstr "Open file after creation"
 
 msgid "Source table"
 msgstr "Source table"
+
+msgid "%s bytes (max: %s)"
+msgstr "%s bytes (max: %s)"
+
+msgid "%s bytes"
+msgstr "%s bytes"
+
+msgid "Data too long: %s bytes, but the column allows a maximum of %s bytes."
+msgstr "Data too long: %s bytes, but the column allows a maximum of %s bytes."
