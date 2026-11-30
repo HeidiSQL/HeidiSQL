@@ -10246,6 +10246,7 @@ var
   TableLevelObj: TDBObject;
   MainTabToActivate: TTabSheet;
   EnteringSession: Boolean;
+  SessionNode: PVirtualNode;
   {$IF LCL_FULLVERSION >= 5000000}
   HighlighterDialect: TSQLDialect;
   FuncName: String;
@@ -10282,12 +10283,17 @@ begin
         FActiveDbObj.Connection.Database := '';
       end;
       lntDb, lntGroup: begin
-        // Selecting a database can cause an SQL error if the db was deleted from outside. Select previous node in that case.
+        // Selecting a database can cause an SQL error if the db was deleted from outside. Select session node in that case.
         try
           FActiveDbObj.Connection.Database := FActiveDbObj.Database;
         except on E:EDbError do begin
             ErrorDialog(E.Message);
-            SelectNode(DBtree, TreeClickHistoryPrevious);
+            // Go to the session node. The last history entry is this very node, and
+            // SelectNode on the focused node calls this event again, endlessly.
+            SessionNode := Node;
+            while Sender.GetNodeLevel(SessionNode) > 0 do
+              SessionNode := SessionNode.Parent;
+            SelectNode(DBtree, SessionNode);
             Exit;
           end;
         end;
@@ -10300,7 +10306,12 @@ begin
           FActiveDbObj.Connection.Database := FActiveDbObj.Database;
         except on E:EDbError do begin
             ErrorDialog(E.Message);
-            SelectNode(DBtree, TreeClickHistoryPrevious);
+            // Go to the session node. The last history entry is this very node, and
+            // SelectNode on the focused node calls this event again, endlessly.
+            SessionNode := Node;
+            while Sender.GetNodeLevel(SessionNode) > 0 do
+              SessionNode := SessionNode.Parent;
+            SelectNode(DBtree, SessionNode);
             Exit;
           end;
         end;
