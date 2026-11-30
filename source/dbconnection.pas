@@ -11918,9 +11918,8 @@ function TMySQLQuery.Col(Column: Integer; IgnoreErrors: Boolean=False): String;
 var
   AnsiStr: AnsiString;
   BitString: String;
-  NumBit: Integer;
+  NumBit, i: Integer;
   ByteVal: Byte;
-  c: Char;
   Field: PMYSQL_FIELD;
 begin
   Result := '';
@@ -11935,25 +11934,24 @@ begin
         Result := String(AnsiStr)
       else
         Result := Connection.DecodeAPIString(AnsiStr);
-      // Create string bitmask for BIT fields
+      // Create string bitmask for BIT fields. The server sends ceil(M/8) raw bytes,
+      // most significant byte first. Use the raw bytes, not the decoded string.
       if Datatype(Column).Index = dbdtBit then begin
         Field := FConnection.Lib.mysql_fetch_field_direct(FCurrentResults, column);
-        // FConnection.Log(lcInfo, Field.name+':  def: '+field.def+'  length: '+inttostr(field.length)+'  max_length: '+inttostr(field.max_length)+'  decimals: '+inttostr(field.decimals));
         BitString := '';
-        for c in Result do begin
-          ByteVal := Byte(c);
-          for NumBit:=0 to 7 do begin
+        for i:=1 to Length(AnsiStr) do begin
+          ByteVal := Byte(AnsiStr[i]);
+          for NumBit:=7 downto 0 do begin
             if (ByteVal shr NumBit and $1) = $1 then
               BitString := BitString + '1'
             else
               BitString := BitString + '0';
-            if Length(BitString) >= Field.length then
-              break;
           end;
-          if Length(BitString) >= Field.length then
-            break;
         end;
-        Result := ReverseString(BitString);
+        // Keep the rightmost M bits
+        if (Field.length > 0) and (Length(BitString) > Integer(Field.length)) then
+          BitString := Copy(BitString, Length(BitString) - Integer(Field.length) + 1, Field.length);
+        Result := BitString;
       end;
 
     end;
