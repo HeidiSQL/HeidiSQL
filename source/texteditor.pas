@@ -93,9 +93,17 @@ type
     FTableColumn: TTableColumn;
     FHighlighter: TSynCustomHighlighter;
     FHighlighterFormatters: TStringList;
+    FHexMode: Boolean;
     procedure SetModified(NewVal: Boolean);
     procedure CustomizeHighlighterChanged(Sender: TObject);
+    procedure SetHexMode(Value: Boolean);
+    function HexMaxBytes: Int64;
+    function GetHexText: String;
+    function FormatHex(const Hex: String): String;
+    function HexLengthOk: Boolean;
   public
+    // Hex mode: edit binary data as hex text. Set before SetText.
+    property HexMode: Boolean read FHexMode write SetHexMode;
     function GetText: String;
     procedure SetText(text: String);
     procedure SetTitleText(Title: String);
@@ -112,11 +120,112 @@ uses main, Types;
 
 {$R *.lfm}
 
+const
+  // Hex text is displayed in lines of this many bytes, as huge lines slow down the editor
+  HexBytesPerLine = 32;
+
+
+procedure TfrmTextEditor.SetHexMode(Value: Boolean);
+begin
+  FHexMode := Value;
+  // Hide text specific controls
+  btnLinebreaks.Visible := not FHexMode;
+  ToolButton1.Visible := not FHexMode;
+  btnCustomizeHighlighter.Visible := not FHexMode;
+  comboHighlighter.Visible := not FHexMode;
+  comboHighlighter.Enabled := not FHexMode;
+  if FHexMode then begin
+    Caption := _('Binary editor');
+    btnLoadText.Caption := _('Load binary file');
+    btnLoadText.Hint := btnLoadText.Caption;
+  end;
+end;
+
+
+function TfrmTextEditor.HexMaxBytes: Int64;
+begin
+  // Lengths which do not fit into an Integer (e.g. High(Int64) for PostgreSQL bytea) mean no limit
+  if (FMaxLength <= 0) or (FMaxLength > MaxInt div 2) then
+    Result := 0
+  else
+    Result := FMaxLength;
+end;
+
+
+function TfrmTextEditor.FormatHex(const Hex: String): String;
+var
+  CharsPerLine, LineCount, i, SrcPos, DestPos, Chunk: Integer;
+  LB: String;
+begin
+  // Split hex string into lines of HexBytesPerLine bytes
+  CharsPerLine := HexBytesPerLine * 2;
+  if Length(Hex) <= CharsPerLine then
+    Exit(Hex);
+  LB := sLineBreak;
+  LineCount := (Length(Hex) + CharsPerLine - 1) div CharsPerLine;
+  Result := '';
+  SetLength(Result, Length(Hex) + (LineCount - 1) * Length(LB));
+  SrcPos := 1;
+  DestPos := 1;
+  for i := 1 to LineCount do begin
+    Chunk := Length(Hex) - SrcPos + 1;
+    if Chunk > CharsPerLine then
+      Chunk := CharsPerLine;
+    Move(Hex[SrcPos], Result[DestPos], Chunk * SizeOf(Char));
+    Inc(SrcPos, Chunk);
+    Inc(DestPos, Chunk);
+    if i < LineCount then begin
+      Move(LB[1], Result[DestPos], Length(LB) * SizeOf(Char));
+      Inc(DestPos, Length(LB));
+    end;
+  end;
+end;
+
+
+function TfrmTextEditor.GetHexText: String;
+var
+  Src: String;
+  i, DestPos: Integer;
+begin
+  // Editor text without line breaks and other whitespace
+  Src := MemoText.Text;
+  Result := '';
+  SetLength(Result, Length(Src));
+  DestPos := 0;
+  for i := 1 to Length(Src) do begin
+    if Src[i] > ' ' then begin
+      Inc(DestPos);
+      Result[DestPos] := Src[i];
+    end;
+  end;
+  SetLength(Result, DestPos);
+end;
+
+
+function TfrmTextEditor.HexLengthOk: Boolean;
+var
+  Bytes: Int64;
+begin
+  Bytes := Length(GetHexText) div 2;
+  Result := (HexMaxBytes = 0) or (Bytes <= HexMaxBytes);
+  if not Result then
+    ErrorDialog(f_('Data too long: %s bytes, but the column allows a maximum of %s bytes.', [FormatNumber(Bytes), FormatNumber(HexMaxBytes)]));
+end;
+
 
 function TfrmTextEditor.GetText: String;
 var
-  LB: String;
+  LB, Hex: String;
+  Bin: AnsiString;
 begin
+  if FHexMode then begin
+    // Convert hex to binary string
+    Hex := GetHexText;
+    Bin := '';
+    SetLength(Bin, Length(Hex) div 2);
+    HexToBin(PChar(Hex), PAnsiChar(Bin), Length(Bin));
+    Exit(String(Bin));
+  end;
   Result := MemoText.Text;
   // Convert linebreaks back to selected
   LB := GetLineBreak(FSelectedLineBreaks);
@@ -128,7 +237,20 @@ end;
 procedure TfrmTextEditor.SetText(text: String);
 var
   Detected, Item: TMenuItem;
+  Conn: TDBConnection;
 begin
+  if FHexMode then begin
+    // Strip '0x' or similar, and display in short lines
+    Conn := MainForm.ActiveConnection;
+    if not Conn.HexPrefix.IsEmpty then
+      Delete(text, 1, Length(Conn.HexPrefix));
+    if not Conn.HexPostfix.IsEmpty then
+      Delete(text, Length(text) - Length(Conn.HexPostfix) + 1, Length(Conn.HexPostfix));
+    MemoText.Text := FormatHex(text);
+    MemoText.SelectAll;
+    Modified := False;
+    Exit;
+  end;
   // Apply text string, and detect type of line breaks in it
   FDetectedLineBreaks := ScanLineBreaks(text);
   Detected := nil;
@@ -172,6 +294,15 @@ var
 begin
   // Timer based onchange handler, so we don't scan the whole text on every typed character
   TimerMemoChange.Enabled := False;
+  if FHexMode then begin
+    if HexMaxBytes > 0 then
+      lblTextLength.Caption := f_('%s bytes (max: %s)', [FormatNumber(Length(GetHexText) / 2), FormatNumber(HexMaxBytes)])
+    else
+      lblTextLength.Caption := f_('%s bytes', [FormatNumber(Length(GetHexText) / 2)]);
+    if MemoText.ReadOnly then
+      lblTextLength.Caption := lblTextLength.Caption + ', ' + _('read-only');
+    Exit;
+  end;
   if FMaxLength = 0 then
     MaxLen := '?'
   else
@@ -422,6 +553,19 @@ var
 begin
   AppSettings.ResetPath;
   d := TExtFileOpenDialog.Create(Self);
+  if FHexMode then begin
+    d.AddFileType('*.*', _('All files'));
+    if d.Execute then try
+      Screen.Cursor := crHourglass;
+      MemoText.Text := FormatHex(BinToWideHex(ReadBinaryFile(d.FileName, HexMaxBytes)));
+      // Assigning Text does not fire OnChange
+      MemoTextChange(Self);
+    finally
+      Screen.Cursor := crDefault;
+    end;
+    d.Free;
+    Exit;
+  end;
   d.AddFileType('*.txt', _('Text files'));
   d.AddFileType('*.*', _('All files'));
   d.Encodings.Assign(MainForm.FileEncodings);
@@ -431,6 +575,8 @@ begin
     MemoText.Text := ReadTextFile(d.FileName, MainForm.GetEncodingByName(d.Encodings[d.EncodingIndex]));
     if (FMaxLength > 0) and (Length(MemoText.Text) > FMaxLength) then
       MemoText.Text := Copy(MemoText.Text, 1, FMaxLength);
+    // Assigning Text does not fire OnChange
+    MemoTextChange(Self);
     AppSettings.WriteInt(asFileDialogEncoding, d.EncodingIndex, Self.Name);
   finally
     Screen.Cursor := crDefault;
@@ -520,6 +666,11 @@ begin
       ModalResult := mrYes
     else
       ModalResult := MessageDialog(_('Apply modifications?'), mtConfirmation, [mbYes, mbNo]);
+    if FHexMode and (ModalResult = mrYes) and (not HexLengthOk) then begin
+      // Keep the editor open for corrections
+      FClosingByApplyButton := False;
+      Action := caNone;
+    end;
   end
   else
     ModalResult := mrCancel;

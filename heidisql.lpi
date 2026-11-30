@@ -454,13 +454,6 @@ if TargetOS=&apos;win64&apos; then
         <ResourceBaseClass Value="Form"/>
       </Unit>
       <Unit>
-        <Filename Value="source\bineditor.pas"/>
-        <IsPartOfProject Value="True"/>
-        <ComponentName Value="frmBinEditor"/>
-        <HasResources Value="True"/>
-        <ResourceBaseClass Value="Form"/>
-      </Unit>
-      <Unit>
         <Filename Value="source\grideditlinks.pas"/>
         <IsPartOfProject Value="True"/>
       </Unit>

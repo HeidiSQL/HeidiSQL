@@ -9,7 +9,7 @@ interface
 uses
   Forms, Graphics, Messages, laz.VirtualTrees, ComCtrls, SysUtils, Classes,
   StdCtrls, ExtCtrls, CheckLst, Controls, Types, Dialogs, Menus, MaskEdit, DateUtils, Math,
-  dbconnection, dbstructures, apphelpers, generic_types, texteditor, bineditor, lazaruscompat,
+  dbconnection, dbstructures, apphelpers, generic_types, texteditor, lazaruscompat,
   {$IFNDEF FREEBSD}System.UITypes,{$ENDIF} RegExpr, extra_controls, EditBtn, LCLType, LCLIntf, TypInfo;
 
 type
@@ -90,7 +90,7 @@ type
 
   THexEditorLink = class(TBaseGridEditorLink)
   private
-    FForm: TfrmBinEditor;
+    FForm: TfrmTextEditor;
   public
     MaxLength: Int64;
     TitleText: String;
@@ -603,7 +603,6 @@ end;
 destructor THexEditorLink.Destroy;
 begin
   inherited;
-  FForm.Close;
   FreeAndNil(FForm);
 end;
 
@@ -614,35 +613,38 @@ begin
   if not Result then
     Exit;
 
-  // Create the text editor form
-  FForm := TfrmBinEditor.Create(Ftree);
+  // Create the text editor form in hex mode
+  FForm := TfrmTextEditor.Create(Ftree);
+  FForm.HexMode := True;
   FForm.SetFont(MainForm.SynMemoQuery.Font);
+  FForm.SetMaxLength(MaxLength);
   FForm.SetText(FCellText);
   FForm.SetTitleText(TitleText);
-  FForm.SetMaxLength(MaxLength);
-  FForm.memoText.ReadOnly := not FAllowEdit;
+  FForm.MemoText.ReadOnly := not FAllowEdit;
 end;
 
 
 function THexEditorLink.BeginEdit: Boolean; stdcall;
 begin
   Result := inherited BeginEdit;
-  if Result then
-    FForm.ShowModal;
+  if Result then begin
+    // Editor form returns mrYes when changes should be applied
+    if FForm.ShowModal = mrYes then
+      DoEndEdit(Self)
+    else
+      DoCancelEdit(Self);
+  end;
 end;
 
 
 function THexEditorLink.CancelEdit: Boolean;
 begin
   Result := inherited CancelEdit;
-  if Result then
-    FForm.Close;
 end;
 
 
 function THexEditorLink.EndEdit: Boolean; stdcall;
 begin
-  FForm.Close;
   FModified := FForm.Modified;
   Result := EndEditHelper(FForm.GetText);
 end;
