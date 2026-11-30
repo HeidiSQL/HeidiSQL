@@ -307,6 +307,16 @@ begin
   FixVT(treeIndexes);
   FixVT(listForeignKeys);
   FixVT(listCheckConstraints);
+  // Try the best to auto fit various column widths, respecting a custom DPI setting and a pulldown arrow
+  listColumns.Header.Columns[2].Width := Mainform.Canvas.TextWidth('GEOMETRYCOLLECTION') + 6*listColumns.TextMargin;
+  listColumns.Header.Columns[7].Width := Mainform.Canvas.TextWidth('AUTO_INCREMENT') + 4*listColumns.TextMargin;
+  listColumns.Header.Columns[9].Width := Mainform.Canvas.TextWidth('macroman_general_ci') + 6*listColumns.TextMargin;
+  // Overide column widths by custom values. Done once here, not in Init, which would reset
+  // unsaved width and order changes after saving the table
+  TExtForm.RestoreListSetup(listColumns);
+  TExtForm.RestoreListSetup(treeIndexes);
+  TExtForm.RestoreListSetup(listForeignKeys);
+  TExtForm.RestoreListSetup(listCheckConstraints);
 end;
 
 
@@ -326,15 +336,6 @@ begin
   inherited;
   FLoaded := False;
 
-  // Try the best to auto fit various column widths, respecting a custom DPI setting and a pulldown arrow
-  listColumns.Header.Columns[2].Width := Mainform.Canvas.TextWidth('GEOMETRYCOLLECTION') + 6*listColumns.TextMargin;
-  listColumns.Header.Columns[7].Width := Mainform.Canvas.TextWidth('AUTO_INCREMENT') + 4*listColumns.TextMargin;
-  listColumns.Header.Columns[9].Width := Mainform.Canvas.TextWidth('macroman_general_ci') + 6*listColumns.TextMargin;
-  // Overide column widths by custom values
-  TExtForm.RestoreListSetup(listColumns);
-  TExtForm.RestoreListSetup(treeIndexes);
-  TExtForm.RestoreListSetup(listForeignKeys);
-  TExtForm.RestoreListSetup(listCheckConstraints);
   // Fix control width and position, broken when opening a second table. See issue #1959
   comboCollation.Left := lblCollation.Left + TExtForm.ScaleSize(150, Self);
   comboCollation.Width := comboRowFormat.Width;
