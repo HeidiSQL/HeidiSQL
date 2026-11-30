@@ -6499,7 +6499,7 @@ begin
 
     // Append WHERE clause, and gracefully allow superfluous WHERE from user input
     // Also, don't add a "WHERE ..." when the filter contains comments only
-    if Length(Trim(TSQLBatch.GetSQLWithoutComments(SynMemoFilter.Text))) > 0 then begin
+    if Length(Trim(TSQLBatch.GetSQLWithoutComments(SynMemoFilter.Text, DBObj.Connection.Parameters.NetTypeGroup))) > 0 then begin
       rx := TRegExpr.Create;
       rx.ModifierI := True;
       rx.Expression := '^\s*WHERE\s+';

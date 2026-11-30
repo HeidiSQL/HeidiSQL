@@ -4875,7 +4875,7 @@ begin
   FLastRawResults.Clear;
   // Comment-only statements, e.g. MySQL's /*!40101 SET ... */ sent by the SQL export:
   // Oracle and Snowflake reject them as empty statements, other servers ignore them.
-  if TSQLBatch.GetSQLWithoutComments(SQL).Trim.IsEmpty then
+  if TSQLBatch.GetSQLWithoutComments(SQL, FParameters.NetTypeGroup).Trim.IsEmpty then
     Exit;
   QueryResult := nil;
   try
@@ -4894,7 +4894,7 @@ begin
     ColCount := OdbcPreparedColumnCount(TSQLQueryAccess(QueryResult).Cursor);
     // Snowflake describes DML with a result column like "number of rows updated", which
     // would take the SELECT path and lose the affected rows from SQLRowCount
-    if (ColCount > 0) and ExecRegExprI('^\s*(INSERT|UPDATE|DELETE|MERGE)\b', TSQLBatch.GetSQLWithoutComments(SQL)) then
+    if (ColCount > 0) and ExecRegExprI('^\s*(INSERT|UPDATE|DELETE|MERGE)\b', TSQLBatch.GetSQLWithoutComments(SQL, FParameters.NetTypeGroup)) then
       ColCount := 0;
     SetRunningStmt(OdbcCursorStmt(TSQLQueryAccess(QueryResult).Cursor));
     if (ColCount > 0) or FOpenAllStatements then begin
@@ -10784,7 +10784,7 @@ begin
     if (CreateCode[i] = '(') and (not InLiteral) then
       Inc(ParenthesesCount);
   end;
-  Params := TSQLBatch.GetSQLWithoutComments(Params);
+  Params := TSQLBatch.GetSQLWithoutComments(Params, FParameters.NetTypeGroup);
 
   // Extract parameters from left part
   rx.Expression := '(^|,)\s*((IN|OUT|INOUT)\s+)?(\S+)\s+([^\s,\(]+(\([^\)]*\))?[^,]*)';

@@ -92,10 +92,11 @@ type
       procedure SetSQL(Value: String);
       function GetSize: Integer;
       function GetSQLWithoutComments: String; overload;
+      function StripComments(FullSQL: String): String;
     public
       constructor Create(NetTypeGroup: TNetTypeGroup);
       destructor Destroy; override;
-      class function GetSQLWithoutComments(FullSQL: String): String; overload;
+      class function GetSQLWithoutComments(FullSQL: String; NetTypeGroup: TNetTypeGroup): String; overload;
       property Size: Integer read GetSize;
       property SQL: String read FSQL write SetSQL;
       property SQLWithoutComments: String read GetSQLWithoutComments;
@@ -3696,7 +3697,7 @@ end;
 
 function TSQLSentence.GetSQLWithoutComments: String;
 begin
-  Result := FOwner.GetSQLWithoutComments(GetSQL);
+  Result := FOwner.StripComments(GetSQL);
 end;
 
 
@@ -3848,53 +3849,107 @@ end;
 
 function TSQLBatch.GetSQLWithoutComments: String;
 begin
-  Result := GetSQLWithoutComments(SQL);
+  Result := StripComments(SQL);
 end;
 
-class function TSQLBatch.GetSQLWithoutComments(FullSQL: String): String;
+class function TSQLBatch.GetSQLWithoutComments(FullSQL: String; NetTypeGroup: TNetTypeGroup): String;
 var
-  InLineComment, InMultiLineComment: Boolean;
-  AddCur: Boolean;
-  i: Integer;
-  Cur, Prev1, Prev2: Char;
+  Batch: TSQLBatch;
 begin
-  // Strip comments out of SQL sentence
-  // TODO: leave quoted string literals and identifiers untouched
+  Batch := TSQLBatch.Create(NetTypeGroup);
+  try
+    Result := Batch.StripComments(FullSQL);
+  finally
+    Batch.Free;
+  end;
+end;
+
+function TSQLBatch.StripComments(FullSQL: String): String;
+var
+  i, Len: Integer;
+  c, n, nn: Char;
+  InLineComment, InMultiLineComment, InEscape: Boolean;
+  Quote: String;
+const
+  WhiteSpaces = [#9, #10, #13, ' '];
+begin
+  // Strip comments out of SQL sentence, leaving quoted string literals and identifiers untouched
   Result := '';
+  Len := Length(FullSQL);
   InLineComment := False;
   InMultiLineComment := False;
-  for i:=1 to Length(FullSQL) do begin
-    Cur := FullSQL[i];
-    AddCur := True;
-    if i > 1 then Prev1 := FullSQL[i-1] else Prev1 := #0;
-    if i > 2 then Prev2 := FullSQL[i-2] else Prev2 := #0;
+  InEscape := False;
+  Quote := '';
+  i := 0;
+  while i < Len do begin
+    Inc(i);
+    c := FullSQL[i];
+    if i < Len then n := FullSQL[i+1] else n := #0;
 
-    if (Cur = '*') and (Prev1 = '/') then begin
-      InMultiLineComment := True;
-      System.Delete(Result, Length(Result), 1); // Delete comment chars
-    end
-    else if InMultiLineComment and (Cur = '/') and (Prev1 = '*') then begin
-      InMultiLineComment := False;
-      System.Delete(Result, Length(Result), 1);
-      AddCur := False;
-    end;
-
-    if not InMultiLineComment then begin
-      if InLineComment and ((Cur = #13) or (Cur = #10)) then begin
-        InLineComment := False; // Reset
-      end
-      else if Cur = '#' then begin
-        InLineComment := True;
-      end
-      else if (not InLineComment) and (Cur = ' ') and (Prev1 = '-') and (Prev2 = '-') then begin
-        InLineComment := True;
-        System.Delete(Result, Length(Result)-1, 2); // Delete comment chars
+    if Quote <> '' then begin
+      // Inside 'literal', "identifier", `identifier` or $$literal$$
+      Result := Result + c;
+      if InEscape then
+        InEscape := False
+      else if (c = FEscape) and ((Quote = '''') or (Quote = '"')) then
+        InEscape := True
+      else if Copy(FullSQL, i, Length(Quote)) = Quote then begin
+        if (Length(Quote) = 1) and (n = c) then begin
+          // Doubled quote char does not close the string
+          Result := Result + n;
+          Inc(i);
+        end else begin
+          Result := Result + Copy(Quote, 2, MaxInt);
+          Inc(i, Length(Quote)-1);
+          Quote := '';
+        end;
       end;
-    end;
+    end
 
-    if AddCur and (not InLineComment) and (not InMultiLineComment) then begin
-      Result := Result + Cur;
-    end;
+    else if InMultiLineComment then begin
+      if (c = '*') and (n = '/') then begin
+        InMultiLineComment := False;
+        Inc(i);
+      end;
+    end
+
+    else if InLineComment then begin
+      if CharInSet(c, [#13, #10]) then begin
+        InLineComment := False;
+        Result := Result + c;
+      end;
+    end
+
+    else if (c = '/') and (n = '*') then begin
+      InMultiLineComment := True;
+      Inc(i);
+    end
+
+    else if (c = '-') and (n = '-') then begin
+      if i+2 <= Len then nn := FullSQL[i+2] else nn := #0;
+      if (nn = #0) or CharInSet(nn, WhiteSpaces) then begin
+        InLineComment := True;
+        Inc(i);
+      end else
+        Result := Result + c;
+    end
+
+    else if (FHashComment <> #0) and (c = FHashComment) then
+      InLineComment := True
+
+    else if FQuotes.Contains(c + n) then begin
+      Quote := c + n;
+      Result := Result + Quote;
+      Inc(i);
+    end
+
+    else if FQuotes.Contains(c) then begin
+      Quote := c;
+      Result := Result + c;
+    end
+
+    else
+      Result := Result + c;
   end;
 end;
 
