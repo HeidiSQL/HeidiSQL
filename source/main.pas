@@ -7175,7 +7175,7 @@ begin
   actCodeFoldingFoldSelection.Enabled := HasSelection;
   if InQueryTab then begin
     if HasConnection and (Conn.Parameters.SessionColor <> clNone) then begin
-      Tab.Memo.Gutter.Color := Conn.Parameters.SessionColor;
+      Tab.Memo.Gutter.Color := ReadableBackgroundColor(Conn.Parameters.SessionColor);
     end
     else begin
       {$IFDEF DARWIN}
@@ -11875,7 +11875,7 @@ begin
 
   if ResultCol < 0 then begin
     if r.Connection.Parameters.SessionColor <> AppSettings.GetDefaultInt(asTreeBackground) then
-      TargetCanvas.Brush.Color := r.Connection.Parameters.SessionColor
+      TargetCanvas.Brush.Color := ReadableBackgroundColor(r.Connection.Parameters.SessionColor)
     else
       TargetCanvas.Brush.Color := clBtnFace;
     TargetCanvas.FillRect(CellRect);
@@ -14371,7 +14371,7 @@ begin
   if CellPaintMode=cpmPaint then try
     DBObj := Sender.GetNodeData(Node);
     if DbObj.Connection.Parameters.SessionColor <> AppSettings.GetDefaultInt(asTreeBackground) then begin
-      TargetCanvas.Brush.Color := DbObj.Connection.Parameters.SessionColor;
+      TargetCanvas.Brush.Color := ReadableBackgroundColor(DbObj.Connection.Parameters.SessionColor);
       TargetCanvas.FillRect(CellRect);
     end;
     if (Column=1) and (DBObj.NodeType in [lntTable..lntEvent]) and DBObj.Connection.DbObjectsCached(DBObj.Database) then begin

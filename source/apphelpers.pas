@@ -426,6 +426,8 @@ type
   function GetTextHeight(Font: TFont): Integer;
   function ColorAdjustBrightness(Col: TColor; Shift: SmallInt): TColor;
   function BlendColors(Color1, Color2: TColor; Percent2: Integer): TColor;
+  function ContrastRatio(Color1, Color2: TColor): Double;
+  function ReadableBackgroundColor(Col: TColor): TColor;
   procedure DeInitializeVTNodes(Sender: TBaseVirtualTree);
   function FindNode(VT: TLazVirtualStringTree; idx: Int64; ParentNode: PVirtualNode): PVirtualNode;
   function SelectNode(VT: TLazVirtualStringTree; idx: Int64; ParentNode: PVirtualNode=nil): Boolean; overload;
@@ -1764,6 +1766,70 @@ begin
     (Green(c1) * (100-Percent2) + Green(c2) * Percent2) div 100,
     (Blue(c1) * (100-Percent2) + Blue(c2) * Percent2) div 100
     );
+end;
+
+
+function RelativeLuminance(Col: TColor): Double;
+  function Channel(Value: Byte): Double;
+  begin
+    Result := Value / 255;
+    if Result <= 0.03928 then
+      Result := Result / 12.92
+    else
+      Result := Power((Result + 0.055) / 1.055, 2.4);
+  end;
+begin
+  // WCAG relative luminance, 0 (black) to 1 (white)
+  Col := ColorToRGB(Col);
+  Result := 0.2126 * Channel(Red(Col)) + 0.7152 * Channel(Green(Col)) + 0.0722 * Channel(Blue(Col));
+end;
+
+
+function ContrastRatio(Color1, Color2: TColor): Double;
+var
+  L1, L2: Double;
+begin
+  // WCAG contrast ratio, 1 to 21
+  L1 := RelativeLuminance(Color1);
+  L2 := RelativeLuminance(Color2);
+  Result := (Math.Max(L1, L2) + 0.05) / (Math.Min(L1, L2) + 0.05);
+end;
+
+
+function ReadableBackgroundColor(Col: TColor): TColor;
+const
+  MinTextContrast = 4.5;
+  MinGrayTextContrast = 3.0;
+var
+  H, L, S: Byte;
+  Darken: Boolean;
+  GrayContrast: Double;
+begin
+  // Shift the lightness of a user defined background color (e.g. a session color)
+  // towards the theme's window background, until the theme's text colors are readable
+  // on it. Hue and saturation are kept, so colors stay distinguishable.
+  Result := Col;
+  if Col = clNone then
+    Exit;
+  ColorToHLS(ColorToRGB(Col), H, L, S);
+  // Light text, as in dark mode: darken the background, and vice versa
+  Darken := RelativeLuminance(clWindowText) > RelativeLuminance(clWindow);
+  // Gray text never needs more contrast than it has on the default background
+  GrayContrast := Math.Min(MinGrayTextContrast, ContrastRatio(clWindow, clGrayText));
+  while True do begin
+    Result := HLStoColor(H, L, S);
+    if (ContrastRatio(Result, clWindowText) >= MinTextContrast)
+      and (ContrastRatio(Result, clGrayText) >= GrayContrast) then
+      Break;
+    if Darken then begin
+      if L = 0 then Break;
+      L := Max(0, L - 4);
+    end
+    else begin
+      if L = 255 then Break;
+      L := Min(255, L + 4);
+    end;
+  end;
 end;
 
 

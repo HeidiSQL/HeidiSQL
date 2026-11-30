@@ -976,7 +976,7 @@ begin
   if CellPaintMode=cpmPaint then begin
     Session := Sender.GetNodeData(Node);
     if Session.SessionColor <> AppSettings.GetDefaultInt(asTreeBackground) then begin
-      TargetCanvas.Brush.Color := Session.SessionColor;
+      TargetCanvas.Brush.Color := ReadableBackgroundColor(Session.SessionColor);
       TargetCanvas.FillRect(CellRect);
     end;
   end;

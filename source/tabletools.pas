@@ -347,7 +347,7 @@ begin
   Params := comboExportOutputType.Items.Objects[Index] as TConnectionParameters;
   if Assigned(Params) then begin
     if (Params.SessionColor <> clNone) and (not (odSelected in State)) then begin
-      Canv.Brush.Color := Params.SessionColor;
+      Canv.Brush.Color := ReadableBackgroundColor(Params.SessionColor);
       Canv.Pen.Color := clWindowText;
     end;
     ItemImageIndex := Params.ImageIndex;
