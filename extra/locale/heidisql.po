@@ -7193,6 +7193,10 @@ msgstr "%s bytes (max: %s)"
 msgid "%s bytes"
 msgstr "%s bytes"
 
+#: bineditor.pas
+msgid "Data too long: %s bytes, but the column allows a maximum of %s bytes."
+msgstr "Data too long: %s bytes, but the column allows a maximum of %s bytes."
+
 #: connections.lfm:87
 msgid "Previous portable settings must be imported once in this version. To do this, click on the button above and open your old .txt file."
 msgstr "Previous portable settings must be imported once in this version. To do this, click on the button above and open your old .txt file."

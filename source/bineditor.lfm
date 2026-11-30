@@ -29,28 +29,6 @@ object frmBinEditor: TfrmBinEditor
     Caption = 'lblTextLength'
     ParentBidiMode = False
   end
-  object memoText: TMemo
-    AnchorSideLeft.Control = Owner
-    AnchorSideTop.Control = Owner
-    AnchorSideRight.Control = Owner
-    AnchorSideRight.Side = asrBottom
-    AnchorSideBottom.Control = tlbStandard
-    Left = 5
-    Height = 58
-    Top = 5
-    Width = 205
-    Align = alTop
-    Anchors = [akTop, akLeft, akRight, akBottom]
-    BorderSpacing.Around = 5
-    Lines.Strings = (
-      'memoText'
-    )
-    ScrollBars = ssBoth
-    TabOrder = 0
-    WantTabs = True
-    OnChange = memoTextChange
-    OnKeyDown = memoTextKeyDown
-  end
   object tlbStandard: TToolBar
     AnchorSideLeft.Control = Owner
     AnchorSideBottom.Control = Owner

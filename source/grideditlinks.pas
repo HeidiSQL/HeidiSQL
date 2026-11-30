@@ -616,7 +616,7 @@ begin
 
   // Create the text editor form
   FForm := TfrmBinEditor.Create(Ftree);
-  FForm.SetFont(FCellFont);
+  FForm.SetFont(MainForm.SynMemoQuery.Font);
   FForm.SetText(FCellText);
   FForm.SetTitleText(TitleText);
   FForm.SetMaxLength(MaxLength);
