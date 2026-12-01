@@ -82,7 +82,10 @@ begin
     editDBName.Text := modifyDB;
 
     // Detect current collation
-    CreateCode := FConnection.GetVar('SHOW CREATE DATABASE '+FConnection.QuoteIdent(modifyDB), 1);
+    if FConnection.SqlProvider.Has(qShowCreateDatabase) then
+      CreateCode := FConnection.GetVar(FConnection.SqlProvider.GetSql(qShowCreateDatabase, [FConnection.QuoteIdent(modifyDB)]), 1)
+    else
+      CreateCode := '';
     rx := TRegExpr.Create;
     rx.Expression := '\sCHARACTER\s+SET\s+(\w+)\b';
     if rx.Exec(CreateCode) then

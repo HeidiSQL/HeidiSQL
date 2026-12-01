@@ -1993,8 +1993,8 @@ begin
     if chkExportDatabasesCreate.Checked and chkExportDatabasesCreate.Enabled then begin
       case DBObj.Connection.Parameters.NetTypeGroup of
         ngMySQL: begin
-          if DBObj.Connection.ServerVersionInt >= 40100 then begin
-            Struc := DBObj.Connection.GetVar('SHOW CREATE DATABASE '+DBObj.QuotedDatabase, 1);
+          if DBObj.Connection.SqlProvider.Has(qShowCreateDatabase) then begin
+            Struc := DBObj.Connection.GetVar(DBObj.Connection.SqlProvider.GetSql(qShowCreateDatabase, [DBObj.QuotedDatabase]), 1);
             // Gracefully ignore it when target database exists, important in server mode
             Insert('IF NOT EXISTS ', Struc, Pos('DATABASE', Struc) + 9);
             // Create the right dbname

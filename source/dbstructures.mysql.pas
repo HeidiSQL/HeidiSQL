@@ -93,6 +93,7 @@ const
 
   // Relevant MySQL error codes, taken from include/mysql/server/mysqld_error.h
   ER_MUST_CHANGE_PASSWORD = 1820;
+  ER_BAD_DB_ERROR = 1049;
   ER_NO_SUCH_THREAD = 1094;
   ER_NONEXISTING_GRANT = 1141;
   ER_WRONG_AUTO_KEY = 1075;
@@ -1355,6 +1356,11 @@ begin
     qShowCreateTrigger: Result := IfThen(
       FServerVersion >= 50121,
       'SHOW CREATE TRIGGER :QuotedDatabase.:QuotedName',
+      ''
+      );
+    qShowCreateDatabase: Result := IfThen(
+      (FServerVersion >= 40100) and (FNetType <> ntMySQL_ProxySQLAdmin),
+      'SHOW CREATE DATABASE %s',
       ''
       );
     qShowWarnings: Result := IfThen(

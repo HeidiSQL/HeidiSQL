@@ -7684,3 +7684,7 @@ msgstr "The ODBC driver could not cancel the running query."
 #: dbconnection.pas
 msgid "Grid editing on %s needs a primary key or a unique key on NOT NULL columns."
 msgstr "Grid editing on %s needs a primary key or a unique key on NOT NULL columns."
+
+#: dbconnection.pas
+msgid "Please check the spelling of the database names in your session settings. Upper and lower case may matter, depending on the server."
+msgstr "Please check the spelling of the database names in your session settings. Upper and lower case may matter, depending on the server."
