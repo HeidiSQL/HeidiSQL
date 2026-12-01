@@ -2526,6 +2526,8 @@ var
   Status: TDBQuery;
   PasswordChangeDialog: TfrmPasswordChange;
   UserNameSize: DWORD;
+  UserDatabases: TStringList;
+  UserDatabase: String;
 begin
   if Value and (FHandle = nil) then begin
 
@@ -2798,6 +2800,35 @@ begin
       FServerOS := GetSessionVariable('version_compile_os');
       FRealHostname := GetSessionVariable('hostname');
       FCaseSensitivity := MakeInt(GetSessionVariable('lower_case_table_names', IntToStr(FCaseSensitivity)));
+
+      // Detect mistyped names in the user defined database list, which would otherwise
+      // appear as empty databases. Upper/lower case is checked by the server according
+      // to its lower_case_table_names setting.
+      FSqlProvider.ServerVersion := ServerVersionInt;
+      FSqlProvider.ServerIsMariaDB := FParameters.IsMariaDB;
+      FSqlProvider.ServerIsMySQL := FParameters.IsMySQL(True);
+      if FSqlProvider.Has(qShowCreateDatabase) then begin
+        UserDatabases := FParameters.AllDatabasesList;
+        try
+          for UserDatabase in UserDatabases do try
+            GetVar(FSqlProvider.GetSql(qShowCreateDatabase, [QuoteIdent(UserDatabase)]));
+          except
+            on E:EDbError do begin
+              // Other errors, e.g. missing privileges, are logged only.
+              // ClickHouse returns its own UNKNOWN_DATABASE code 81.
+              if (E.ErrorCode = ER_BAD_DB_ERROR)
+                or (FParameters.IsClickHouse and (E.ErrorCode = 81)) then begin
+                Active := False;
+                raise EDbError.Create(E.Message, E.ErrorCode,
+                  _('Please check the spelling of the database names in your session settings. Upper and lower case may matter, depending on the server.')
+                  );
+              end;
+            end;
+          end;
+        finally
+          UserDatabases.Free;
+        end;
+      end;
 
       // Triggers OnDatabaseChange event for <no db>
       Database := '';
