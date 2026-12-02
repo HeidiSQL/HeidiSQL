@@ -1,0 +1,214 @@
+# index|icon|color|size|note - see README.md
+# icon: Iconify name, without prefix = withicons-suite; base+badge; keep = current bitmap from ImageListMain
+# color: - = original colors; green red yellow orange violet cyan gray; #RRGGBB for currentColor icons
+# size: - = full area; s = 60 % centered
+0|refresh|green|-|
+1|server|-|-|
+2|scissors|-|-|
+3|copy|-|-|
+4|paste|-|-|
+5|database|-|-|
+6|database|violet|-|unused
+7|database+x-circle|red|-|unused
+8|server-cog|-|-|unused
+9|file-output|-|-|
+10|save|-|-|
+11|users|-|-|
+12|edit|-|-|unused
+13|zap|-|-|
+14|table|-|-|
+15|table+plus-circle|-|-|unused
+16|table+x-circle|-|-|unused
+17|table+pencil|-|-|unused
+18|table+key|-|-|unused
+19|layers|-|-|
+20|file-spreadsheet|green|-|
+21|user-plus|green|-|unused
+22|key|-|-|FULLTEXT
+23|key|green|-|INDEX
+24|key|red|-|UNIQUE
+25|key|yellow|-|PRIMARY, Keyword
+26|x-circle|red|-|
+27|database-backup|-|-|
+28|rotate-ccw|-|-|
+29|unplug|-|-|
+30|search|-|-|
+31|help-circle|-|-|
+32|logos:html-5|-|-|
+33|pencil|-|-|
+34|printer|-|-|
+35|square-function|green|-|Stored function
+36|server|-|-|
+37|plug|-|-|
+38|server+upload|-|-|unused
+39|wrench|-|-|
+40|undo|-|-|
+41|layout-grid|-|-|
+42|columns|-|-|field / column
+43|user|-|-|
+44|sticky-note|yellow|-|unused
+45|plus-circle|green|-|
+46|minus-circle|red|-|
+47|file-image|-|-|
+48|code|-|-|unused
+49|vscode-icons:file-type-excel|-|-|
+50|vscode-icons:file-type-csv|-|-|
+51|folder|yellow|-|
+52|folder-open|yellow|-|
+53|filter|-|-|
+54|file-down|-|-|
+55|check-circle|green|-|
+56|logs|-|-|
+57|play|green|-|
+58|text-cursor-input|-|-|
+59|replace|-|-|
+60|arrow-left|-|-|
+61|arrow-right|-|-|
+62|wrap-text|-|-|
+63|octagon-x|red|-|
+64|check-square|green|-|
+65|square|-|-|
+66|file-question|-|-|
+67|file|-|-|unused
+68|file-text|-|-|
+69|globe|-|-|
+70|database|yellow|-|unused
+71|layout-dashboard|-|-|
+72|database-zap|-|-|
+73|circle-chevron-down|-|-|unused
+74|arrow-up|-|-|
+75|chevron-down|gray|-|
+76|circle-arrow-left|-|-|unused
+77|circle-arrow-right|-|-|unused
+78|chevrons-left|-|-|unused
+79|chevrons-right|-|-|
+80|calendar|-|-|
+81|eye|-|-|View
+82|eye|violet|-|unused
+83|ban|red|-|unused
+84|user-pen|-|-|unused
+85|user-plus|-|-|unused
+86|ban|gray|-|unused
+87|square-plus|-|-|
+88|square-minus|-|-|
+89|skip-back|-|-|
+90|skip-forward|-|-|
+91|list-plus|green|-|
+92|list-minus|red|-|
+93|list+pencil|-|-|unused
+94|cloud-download|-|-|
+95|users-round|-|-|role
+96|bug|-|-|unused
+97|users-round|violet|-|unused
+98|settings|orange|-|
+99|info-circle|-|-|
+100|upload|-|-|
+101|download|-|-|
+102|scan-eye|-|-|unused
+103|eye-off|-|-|unused
+104|circle-play|green|-|
+105|forward|green|-|
+106|braces|-|-|no semicolon icon available
+107|chevron-down|gray|-|
+108|chevron-down|orange|-|
+109|sort-alpha|-|-|unused
+110|sort-alpha|violet|-|unused
+111|triangle|red|-|unused
+112|star|-|-|
+113|star|gray|-|
+114|file-code|-|-|
+115|palette|-|-|
+116|arrow-right-to-line|-|-|
+117|arrow-left-to-line|-|-|
+118|check-check|-|-|
+119|code-xml|violet|-|Stored procedure
+120|log-in|-|-|Parameter IN
+121|log-out|-|-|Parameter OUT
+122|repeat|-|-|Parameter INOUT
+123|logos:microsoft-windows-icon|-|-|also MSSQL server; alternative: devicon:microsoftsqlserver
+124|logos:apple|-|-|
+125|logos:linux-tux|-|-|
+126|key|cyan|-|SPATIAL
+127|square|violet|-|
+128|check-square|violet|-|
+129|file-pen|-|-|
+130|file-plus|green|-|
+131|file-x|red|-|
+132|panel-top|green|-|
+133|panel-top|red|-|
+134|x-circle|gray|s|
+135|server-cog|-|-|
+136|link|-|-|Foreign key
+137|settings|-|-|Trigger
+138|flip-horizontal|-|-|
+139|sort-alpha|red|-|
+140|broom|-|-|
+141|binary|-|-|
+142|text-search|-|-|
+143|arrow-up-down|-|-|
+144|shield-check|-|-|
+145|chart-bar|-|-|
+146|scan-search|-|-|
+147|lock|-|-|
+148|banknote|-|-|unused
+149|clock|-|-|
+150|hourglass|-|-|
+151|circle|green|s|
+152|image|-|-|
+153|vscode-icons:file-type-tex|-|-|unused
+154|vscode-icons:file-type-textile|-|-|unused
+155|copy|violet|-|
+156|paste|violet|-|
+157|check|green|s|
+158|x-circle|red|s|
+159|circle-stop|red|-|
+160|circle-stop|gray|-|
+161|alert-circle|red|s|
+162|pencil|-|s|
+163|plus|green|s|
+164|logos:mysql-icon|-|-|
+165|message-square|-|-|
+166|logos:mariadb-icon|-|-|
+167|circle|gray|s|
+168|star|-|s|
+169|logos:percona|-|-|
+170|square-terminal|-|-|
+171|keep|-|-|TokuDB: no logo on Iconify
+172|keep|-|-|InfiniDB: no logo on Iconify
+173|keep|-|-|Infobright: no logo on Iconify
+174|folders|yellow|-|
+175|square|gray|-|
+176|check-square|gray|-|
+177|globe|-|s|FEDERATED
+178|lightbulb|yellow|s|MEMORY
+179|logos:mariadb-icon|-|s|ARIA
+180|vscode-icons:file-type-csv|-|s|CSV
+181|gauge|-|s|PERFORMANCE_SCHEMA
+182|git-merge|-|s|MRG_MYISAM
+183|star|gray|s|unused
+184|refresh|violet|-|
+185|logos:paypal|-|-|
+186|chart-pie|-|-|
+187|logos:postgresql|-|-|
+188|logos:azure-icon|-|-|
+189|file-input|green|-|
+190|timer|-|-|
+191|database+filter|-|-|
+192|table+filter|-|-|
+193|close|gray|-|
+194|logos:memsql-icon|-|-|MemSQL (today SingleStore: logos:singlestore-icon)
+195|logos:aws-redshift|-|-|
+196|logos:sqlite|-|-|
+197|keep|-|-|ProxySQL: no logo on Iconify
+198|list-tree|-|-|
+199|vscode-icons:file-type-markdown|-|-|
+200|vscode-icons:file-type-js-official|-|-|
+201|vscode-icons:file-type-sql|-|-|
+202|vscode-icons:file-type-php|-|-|
+203|simple-icons:interbase|#E62431|-|InterBase, monochrome in brand color
+204|devicon:firebird|-|-|
+205|logos:aws-rds|-|-|
+206|vscode-icons:file-type-sql|-|-|unused
+207|key|violet|-|VECTOR
+208|logos:oracle|-|-|
+209|logos:snowflake-icon|-|-|

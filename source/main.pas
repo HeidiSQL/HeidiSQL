@@ -708,6 +708,7 @@ type
     ImageListMain: TImageList;
     ImageListIcons8: TImageList;
     ImageListSilk: TImageList;
+    ImageListIconify: TImageList;
     ImageListSynBookMarks: TImageList;
     pnlQueryHelpers: TPanel;
     treeQueryHelpers: TLazVirtualStringTree;
