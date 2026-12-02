@@ -15,10 +15,17 @@
 #     Linux:   apt install gettext
 
 set -euo pipefail
+# Plain English tool output, avoids broken umlauts in localized msgfmt messages
+export LC_ALL=C
 
 lazarus_ref="${1:-fixes_4}"
 lazarus_api="https://gitlab.com/api/v4/projects/freepascal.org%2Flazarus%2Flazarus/repository"
 locale_dir="extra/locale"
+
+# Fail early when a required tool is missing; installation hints are in the header above
+for tool in tx msgfmt curl; do
+    command -v "$tool" >/dev/null || { echo "Error: $tool not found in PATH, see the header of $0 for how to install it." >&2; exit 1; }
+done
 
 # tx expects .tx/config in the current directory
 cd "$(dirname "$0")"
@@ -26,7 +33,8 @@ cd "$(dirname "$0")"
 # HeidiSQL translations
 tx pull -a
 for po in "$locale_dir"/*.po; do
-    msgfmt -o "${po%.po}.mo" "$po"
+    printf '%s: ' "$po"
+    msgfmt --statistics -o "${po%.po}.mo" "$po" 2>&1
 done
 
 # LCL translations, downloaded into a temporary folder
@@ -36,5 +44,6 @@ lcl_files="$(curl -fsS "$lazarus_api/tree?path=lcl/languages&ref=$lazarus_ref&pe
     | grep -o '"name":"lclstrconsts\.[^"]*\.po"' | cut -d '"' -f 4)"
 for name in $lcl_files; do
     curl -fsS -o "$lcl_dir/$name" "$lazarus_api/files/lcl%2Flanguages%2F$name/raw?ref=$lazarus_ref"
-    msgfmt -o "$locale_dir/${name%.po}.mo" "$lcl_dir/$name"
+    printf '%s: ' "$name"
+    msgfmt --statistics -o "$locale_dir/${name%.po}.mo" "$lcl_dir/$name" 2>&1
 done
