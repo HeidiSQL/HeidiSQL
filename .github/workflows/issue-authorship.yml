@@ -1,0 +1,44 @@
+name: Issue authorship check
+
+# Issue forms are only enforced in the web UI. Issues created via the API or
+# "gh issue create --body" bypass them, which is how AI agents usually work.
+# This closes new issues lacking the ticked authorship checkbox from the forms.
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            // Maintainers may open free-form issues
+            if (['OWNER', 'MEMBER', 'COLLABORATOR'].includes(issue.author_association)) {
+              return;
+            }
+            const body = issue.body || '';
+            if (/^\s*- \[[xX]\] I wrote this (report|request) myself/m.test(body)) {
+              return;
+            }
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: issue.number,
+              body: 'This issue was closed automatically because it was not created with one of the issue forms, '
+                + 'or the authorship checkbox is missing. Issues must be written and submitted by a human, '
+                + 'not by an AI tool or agent.\n\n'
+                + 'If you wrote this yourself, please open a new issue via '
+                + `https://github.com/${context.repo.owner}/${context.repo.repo}/issues/new/choose`
+            });
+            await github.rest.issues.update({
+              ...context.repo,
+              issue_number: issue.number,
+              state: 'closed',
+              state_reason: 'not_planned'
+            });
