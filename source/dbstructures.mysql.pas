@@ -261,6 +261,12 @@ type
   end;
   PMYSQL_RES = ^MYSQL_RES;
 
+  // Callbacks for mysql_set_local_infile_handler. Plain C function pointers, so cdecl.
+  TMySQLLocalInfileInit = function(var Info: Pointer; Filename: PAnsiChar; UserData: Pointer): Integer; cdecl;
+  TMySQLLocalInfileRead = function(Info: Pointer; Buf: PAnsiChar; BufLen: Cardinal): Integer; cdecl;
+  TMySQLLocalInfileEnd = procedure(Info: Pointer); cdecl;
+  TMySQLLocalInfileError = function(Info: Pointer; ErrorMsg: PAnsiChar; ErrorMsgLen: Cardinal): Integer; cdecl;
+
   TMySQLLib = class(TDbLib)
     mysql_affected_rows: function(Handle: PMYSQL): Int64; stdcall;
     mysql_character_set_name: function(Handle: PMYSQL): PAnsiChar; stdcall;
@@ -289,6 +295,8 @@ type
     mysql_thread_id: function(Handle: PMYSQL): Cardinal; stdcall;
     mysql_next_result: function(Handle: PMYSQL): Integer; stdcall;
     mysql_set_character_set: function(Handle: PMYSQL; csname: PAnsiChar): Integer; stdcall;
+    mysql_set_local_infile_handler: procedure(Handle: PMYSQL; InitFunc: TMySQLLocalInfileInit; ReadFunc: TMySQLLocalInfileRead;
+      EndFunc: TMySQLLocalInfileEnd; ErrorFunc: TMySQLLocalInfileError; UserData: Pointer); stdcall;
     mysql_thread_init: function: Byte; stdcall;
     mysql_thread_end: procedure; stdcall;
     mysql_warning_count: function(Handle: PMYSQL): Cardinal; stdcall;
@@ -1127,6 +1135,7 @@ begin
   AssignProc(@mysql_thread_id, 'mysql_thread_id');
   AssignProc(@mysql_next_result, 'mysql_next_result');
   AssignProc(@mysql_set_character_set, 'mysql_set_character_set');
+  AssignProc(@mysql_set_local_infile_handler, 'mysql_set_local_infile_handler', False);
   AssignProc(@mysql_thread_init, 'mysql_thread_init');
   AssignProc(@mysql_thread_end, 'mysql_thread_end');
   AssignProc(@mysql_warning_count, 'mysql_warning_count');

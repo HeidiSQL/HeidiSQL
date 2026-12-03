@@ -4118,6 +4118,9 @@ msgstr "Library error in %s: Could not find procedure address for \"%s\""
 msgid "Library %s could not be loaded. Please select a different one."
 msgstr "Library %s could not be loaded. Please select a different one."
 
+msgid "Server requested local file \"%s\", which is not named in a %s statement of the current query. Request denied."
+msgstr "Server requested local file \"%s\", which is not named in a %s statement of the current query. Request denied."
+
 #: dbconnection.pas:1392
 msgid "Please launch %s from the directory where you have installed it. Or just reinstall %s."
 msgstr "Please launch %s from the directory where you have installed it. Or just reinstall %s."
