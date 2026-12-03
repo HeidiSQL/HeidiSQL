@@ -9310,9 +9310,9 @@ begin
     TempList := TDBObjectList.Create(TDBObjectComparer.Create, False);
     FetchDbObjects(db, TempList);
     // Find youngest last update
-    {for i:=0 to TempList.Count-1 do begin
-      TempList.FLastUpdate := Max(TempList.FLastUpdate, max(TempList[i].Updated, TempList[i].Created));
-    end;}
+    for i:=0 to TempList.Count-1 do begin
+      TempList.FLastUpdate := Max(TempList.FLastUpdate, Max(TempList[i].Updated, TempList[i].Created));
+    end;
     // Sort list like it get sorted in AnyGridCompareNodes
     TempList.Sort;
 
