@@ -1,9 +1,7 @@
-#!/bin/sh
+#!/bin/bash
 
 HS_DIR=/usr/share/heidisql
 export HS_DIR
-
-EXEC="$HS_DIR/heidisql"
 
 if [ -n "$LD_LIBRARY_PATH" ]; then
 export LD_LIBRARY_PATH="$HS_DIR:$LD_LIBRARY_PATH"
@@ -11,11 +9,7 @@ else
 export LD_LIBRARY_PATH="$HS_DIR"
 fi
 
-# execute the program
-ARGS="";
-while [ "$#" -gt 0 ]; do
-	ARGS=$ARGS" \"$1\""
-	shift 1
-done
-/bin/bash -c "exec -a $0 $EXEC $ARGS > /dev/null 2>&1" $0
-
+# Replace this script process with the program, so no process named
+# "heidisql" stays alive besides it, which the program would detect as a
+# running first instance
+exec -a "$0" "$HS_DIR/heidisql" "$@" > /dev/null 2>&1

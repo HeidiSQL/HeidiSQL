@@ -3230,13 +3230,16 @@ end;
 {$IFDEF LINUX}
 var
   SR: TSearchRec;
-  Fs: TFileStream;
-  Buffer, ProcName: String;
+  ProcName: String;
   FoundPid: Cardinal;
   OwnUid: TUid;
   ProcStat: Stat;
 begin
-  // Linux: scan /proc/<pid>/comm, which contains the executable name.
+  // Linux: scan /proc/<pid>/exe, a link to the executable file. Not
+  // /proc/<pid>/comm, which contains the script name for a shell script, e.g.
+  // for the /usr/bin/heidisql wrapper, which would then be mistaken for a
+  // running instance. The link target gets a " (deleted)" suffix when the
+  // executable was replaced after starting, e.g. by a package update.
   // A pid of 0 means "any pid", an empty ExeNamePattern matches any process.
   // Only processes of the current user are taken into account. /proc also
   // lists processes of other users and of containers (e.g. LXD, Docker),
@@ -3252,19 +3255,8 @@ begin
           if (FoundPid <> ExcludePid) and ((pid = 0) or (FoundPid = pid))
             and (FpStat('/proc/' + SR.Name, ProcStat) = 0)
             and (ProcStat.st_uid = OwnUid) then begin
-            ProcName := '';
-            try
-              Fs := TFileStream.Create('/proc/' + SR.Name + '/comm', fmOpenRead or fmShareDenyNone);
-              try
-                SetLength(Buffer, 64);
-                SetLength(Buffer, Fs.Read(Buffer[1], 64));
-              finally
-                Fs.Free;
-              end;
-              ProcName := Buffer.TrimRight;
-            except
-              // Process vanished in the meantime, ignore it
-            end;
+            // Empty if the process vanished in the meantime, or is a kernel thread
+            ProcName := ExtractFileName(fpReadLink('/proc/' + SR.Name + '/exe'));
             if ExeNamePattern.IsEmpty or ContainsText(ProcName, ExeNamePattern) then begin
               Result := True;
               Break;
