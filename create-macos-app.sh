@@ -68,8 +68,6 @@ cat > "${ENTITLEMENTS_FILE}" <<EOF
 EOF
 trap 'rm -f "${ENTITLEMENTS_FILE}"' EXIT
 
-LOCALES_ZIP_URL="https://www.heidisql.com/downloads/locale/HeidiSQL-locale.zip"
-
 
 ### FUNCTION: collect an essential, missing bundle part
 
@@ -492,21 +490,12 @@ rewrite_exe_dep "libssl.3"
 rewrite_exe_dep "libssl" # OpenSSL 1.1
 rewrite_exe_dep "libcrypto"
 
-### DOWNLOAD AND EXTRACT LOCALE FILES
+### COPY LOCALE FILES
 
-if [[ -n "${LOCALES_ZIP_URL}" ]]; then
-  LOCALE_DEST="${APP_DIR}/Contents/Resources/locale"
-  mkdir -p "${LOCALE_DEST}"
-
-  TMP_ZIP="$(mktemp -t heidisql_locales.XXXXXX).zip"
-  echo "Downloading locales from ${LOCALES_ZIP_URL}..."
-  curl -L --fail --show-error "${LOCALES_ZIP_URL}" -o "${TMP_ZIP}"
-
-  echo "Extracting locales to ${LOCALE_DEST}..."
-  /usr/bin/unzip -o "${TMP_ZIP}" -d "${LOCALE_DEST}" >/dev/null
-
-  rm -f "${TMP_ZIP}"
-fi
+LOCALE_DEST="${APP_DIR}/Contents/Resources/locale"
+mkdir -p "${LOCALE_DEST}"
+echo "Copying locales to ${LOCALE_DEST}..."
+cp extra/locale/*.mo "${LOCALE_DEST}/"
 
 
 echo "Done. Bundled app is at: ${APP_DIR}"
