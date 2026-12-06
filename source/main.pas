@@ -940,7 +940,6 @@ type
     // Wrap around items on top and at the end of the list
     procedure SynCompletionProposalFormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure PageControlMainChange(Sender: TObject);
-    procedure PageControlMainChanging(Sender: TObject; var AllowChange: Boolean);
     procedure PageControlHostChange(Sender: TObject);
     procedure ValidateControls(Sender: TObject);
     procedure ValidateQueryControls(Sender: TObject);
@@ -6836,18 +6835,6 @@ begin
   // Background of the close button follows the active tab
   if Assigned(FTabCloseButton) then
     FTabCloseButton.UpdatePosition;
-end;
-
-
-procedure TMainForm.PageControlMainChanging(Sender: TObject; var AllowChange: Boolean);
-begin
-  // Leave editing mode on tab changes so the editor does not stay somewhere
-  {if (ActiveGridEditor <> nil)
-    and Assigned(ActiveGridEditor.Tree)
-    and ActiveGridEditor.Tree.IsEditing then begin
-    LogSQL('Cancelling tree edit mode on '+ActiveGridEditor.Tree.Name, lcDebug);
-    ActiveGridEditor.Tree.CancelEditNode;
-  end;}
 end;
 
 
