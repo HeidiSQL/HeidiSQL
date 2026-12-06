@@ -14071,11 +14071,6 @@ begin
     // IntegerStyle gathers all font styles (bold, italic, ...) in one number
     Attri.IntegerStyle := AppColorSchemes.First.SynSqlSyn.Attribute[i].IntegerStyle;
   end;
-  // Completion proposal
-  {if AppSettings.ReadBool(asCompletionProposalSearchOnMid) then
-    SynCompletionProposal.Options := SynCompletionProposal.Options + [scoLimitToMatchedTextAnywhere]
-  else
-    SynCompletionProposal.Options := SynCompletionProposal.Options - [scoLimitToMatchedTextAnywhere];}
 end;
 
 
