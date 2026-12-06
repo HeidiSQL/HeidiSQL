@@ -5,7 +5,7 @@ unit insertfiles;
 interface
 
 uses
-  SysUtils, Classes, Controls, Forms, Dialogs, StdCtrls,
+  SysUtils, Classes, FileUtil, Controls, Forms, Dialogs, StdCtrls,
   Math, Graphics, ComCtrls, LCLType, extra_controls, lazaruscompat,
   dbconnection, dbstructures, laz.VirtualTrees, RegExpr, apphelpers, generic_types, extfiledialog;
 
@@ -386,7 +386,7 @@ begin
     Exit;
   FileInfo := TFileInfo.Create;
   FileInfo.Filename := Filename;
-  FileInfo.Size := _GetFileSize(Filename);
+  FileInfo.Size := FileUtil.FileSize(Filename);
   rx := TRegExpr.Create;
   // Decide if file is binary by excluding common text format file extensions
   rx.Expression := '\.(te?xt|html?|xml|cmd|bat|sql|ini|pas|php|h|conf|log|csv|reg|latex|wiki|patch)$';
@@ -610,7 +610,7 @@ begin
       Node := ListFiles.GetNextSibling(Node);
       Continue;
     end;
-    FileSize := _GetFileSize(FileInfo.Filename);
+    FileSize := FileUtil.FileSize(FileInfo.Filename);
     FileReadDone := False;
     sql := 'INSERT INTO '+FConnection.QuotedDbAndTableName(comboDBs.Text, comboTables.Text) + ' (';
     ColNode := ListColumns.GetFirst;

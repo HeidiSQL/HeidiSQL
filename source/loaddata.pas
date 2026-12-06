@@ -11,7 +11,7 @@ unit loaddata;
 interface
 
 uses
-  SysUtils, Classes, Controls, Forms, Dialogs, StdCtrls, ComCtrls, CheckLst, SpinEx,
+  SysUtils, Classes, FileUtil, Controls, Forms, Dialogs, StdCtrls, ComCtrls, CheckLst, SpinEx,
   RegExpr, ExtCtrls, Math, EditBtn, extra_controls, extfiledialog, lazaruscompat,
   dbconnection, dbstructures;
 
@@ -609,7 +609,7 @@ begin
     FConnection.Query('/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='''' */');
   end;
 
-  MainForm.ShowStatusMsg(f_('Reading textfile (%s) ...', [FormatByteNumber(_GetFileSize(editFilename.Text))]));
+  MainForm.ShowStatusMsg(f_('Reading textfile (%s) ...', [FormatByteNumber(FileUtil.FileSize(editFilename.Text))]));
   Contents := ReadTextfile(editFilename.Text, FFileEncoding);
   ContentLen := Length(Contents);
   MainForm.ShowStatusMsg;

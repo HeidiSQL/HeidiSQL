@@ -4373,7 +4373,7 @@ begin
   PopupFileList := TStringList.Create;
   FilesizeSum := 0;
   for i:=0 to Filenames.Count-1 do begin
-    FileSize := _GetFileSize(Filenames[i]);
+    FileSize := FileUtil.FileSize(Filenames[i]);
     Inc(FilesizeSum, Filesize);
     PopupFileList.Add(ExtractFilename(Filenames[i]) + ' (' + FormatByteNumber(FileSize) + ')');
     DoRunFiles := DoRunFiles or (FileSize > RunFileSize);
@@ -4492,7 +4492,7 @@ begin
 
   try
     // Start file operations
-    Filesize := _GetFileSize(FileName);
+    Filesize := FileUtil.FileSize(FileName);
 
     OpenTextfile(FileName, Stream, Encoding);
     while Stream.Position < Stream.Size do begin
@@ -15747,7 +15747,7 @@ begin
   // so we have to do it by replacing the SelText property
   Result := False;
   Screen.Cursor := crHourGlass;
-  Filesize := _GetFileSize(Filepath);
+  Filesize := FileUtil.FileSize(Filepath);
   LoadSuccess := False;
   MainForm.LogSQL(f_('Loading file "%s" (%s) into query tab #%d', [Filepath, FormatByteNumber(Filesize), Number]), lcInfo);
   try

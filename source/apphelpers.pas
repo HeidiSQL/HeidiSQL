@@ -374,7 +374,6 @@ type
   // Play the system sound for the given MB_ICON* constant (from LCLType) on Windows,
   // like Delphi's MessageBeep. Plain beep on other platforms.
   procedure AppBeep(uType: Cardinal);
-  function _GetFileSize(Filename: String): Int64;
   function DeleteFileWithUndo(sFileName: String): Boolean;
   function MakeInt(Str: String) : Int64;
   function MakeFloat(Str: String): Extended;
@@ -451,7 +450,6 @@ type
   function StringListCompareAnythingDesc(List: TStringList; Index1, Index2: Integer): Integer;
   function StringListCompareByValue(List: TStringList; Index1, Index2: Integer): Integer;
   function StringListCompareByLength(List: TStringList; Index1, Index2: Integer): Integer;
-  function GetFileModTime(const FileName: string): TDateTime;
   function IsEmpty(Str: String): Boolean;
   function IsNotEmpty(Str: String): Boolean;
   function IfEmpty(Str: String; WhenEmpty: String): String;
@@ -791,12 +789,6 @@ end;
 {***
   Return filesize of a given file
 }
-function _GetFileSize(Filename: String): Int64;
-begin
-  Result := FileSize(Filename);
-end;
-
-
 function DeleteFileWithUndo(sFileName: string): Boolean;
 begin
   // Todo: move to trash, cross-platform
@@ -1505,7 +1497,7 @@ begin
   if Encoding = nil then
     Encoding := DetectEncoding(Stream);
   // For a 0-bytes file, override the encoding to one without BOM
-  if _GetFileSize(Filename) < Length(Encoding.GetPreamble) then
+  if FileUtil.FileSize(Filename) < Length(Encoding.GetPreamble) then
     Encoding := UTF8NoBOMEncoding;
   // If the file contains a BOM, advance the stream's position
   BomLen := 0;
@@ -2438,18 +2430,6 @@ end;
 
 
 // Return modification date/time from passed file name
-function GetFileModTime(const FileName: string): TDateTime;
-var
-  L: LongInt;
-begin
-  L := FileAge(FileName); // returns DOS date/time as LongInt, or -1 on error
-  if L <> -1 then
-    Result := FileDateToDateTime(L)
-  else
-    Result := 0;
-end;
-
-
 function IsEmpty(Str: String): Boolean;
 begin
   // Alternative version of "Str = ''"
