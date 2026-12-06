@@ -7250,7 +7250,6 @@ begin
     end;
   end;
   rx.Free;
-  //Proposal.Editor.UndoList.AddGroupBreak;
   // Hide hint text added in .OnChange event
   ShowStatusMsg('', 0);
 end;
@@ -8096,7 +8095,6 @@ begin
   end;
 
   if Filter <> '' then begin
-    //SynMemoFilter.UndoList.AddGroupBreak;
     SynMemoFilter.SelectAll;
     if ShiftKeyPressed
       and (Pos(Filter, SynMemoFilter.Text.Trim) = 0) and (Pos(SynMemoFilter.Text.Trim, Filter) = 0)
@@ -8218,7 +8216,6 @@ var
   History: TQueryHistory;
 begin
   // dropping a tree node or listbox item into the query-memo
-  //QueryTabs.ActiveMemo.UndoList.AddGroupBreak;
   src := Source as TControl;
   Text := '';
   // Adds database.[table.] prefix
@@ -8279,7 +8276,6 @@ begin
 
   if Text <> '' then begin
     QueryTabs.ActiveMemo.SelText := Text;
-    //QueryTabs.ActiveMemo.UndoList.AddGroupBreak;
     // Requires to set focus, as doubleclick actions also call this procedure
     QueryTabs.ActiveMemo.TrySetFocus;
   end;
@@ -9003,9 +8999,7 @@ begin
   Conn := ActiveConnection;
   f := Conn.SQLFunctions[TControl(Sender).tag].Name
     + Conn.SQLFunctions[TControl(Sender).tag].Declaration;
-  //sm.UndoList.AddGroupBreak;
   sm.SelText := f;
-  //sm.UndoList.AddGroupBreak;
   if not SynMemoFilter.Focused then
     ValidateQueryControls(Sender);
 end;
@@ -11004,7 +10998,6 @@ begin
     Clause := Clause + Line;
 
   end;
-  //SynMemoFilter.UndoList.AddGroupBreak;
   SynMemoFilter.SelectAll;
   SynMemoFilter.SelText := Clause;
 end;
@@ -12888,7 +12881,6 @@ begin
   Path := AppSettings.AppendDelimiter(GetRegKeyTable) + REGKEY_RECENTFILTERS;
   if AppSettings.SessionPathExists(Path) then begin
     AppSettings.SessionPath := Path;
-    //SynMemoFilter.UndoList.AddGroupBreak;
     SynMemoFilter.BeginUpdate;
     SynMemoFilter.SelectAll;
     SynMemoFilter.SelText := AppSettings.ReadString(asRecentFilter, IntToStr(key));
@@ -14194,12 +14186,10 @@ begin
     end;
     if Done then begin
       Screen.Cursor := crHourglass;
-      //m.UndoList.AddGroupBreak;
       m.SelText := frmReformatter.OutputCode;
       m.SelStart := CursorPosStart;
       if CursorPosEnd > CursorPosStart then
         m.SelEnd := CursorPosStart + Length(frmReformatter.OutputCode);
-      //m.UndoList.AddGroupBreak;
       Screen.Cursor := crDefault;
     end;
     frmReformatter.Free;
@@ -14302,7 +14292,6 @@ begin
     sql := '';
   end;
 
-  //QueryTabs.ActiveMemo.UndoList.AddGroupBreak;
   QueryTabs.ActiveMemo.SelText := sql;
 end;
 
@@ -15461,7 +15450,6 @@ var
 begin
   // Un/comment selected SQL
   Editor := ActiveSynMemo(False);
-  //Editor.UndoList.AddGroupBreak;
   rx := TRegExpr.Create;
   rx.Expression := '^(\s*)(\-\- |#)?(.*)$';
   if not Editor.SelAvail then begin
@@ -15773,7 +15761,6 @@ begin
   if LoadSuccess then begin
     if Pos(AppSettings.DirnameSnippets, Filepath) = 0 then
       MainForm.AddOrRemoveFromQueryLoadHistory(Filepath, True, True);
-    //Memo.UndoList.AddGroupBreak;
     LineBreaks := ScanLineBreaks(Content);
     if ReplaceContent then begin
       Memo.Clear;
