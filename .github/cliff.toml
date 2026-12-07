@@ -72,13 +72,6 @@ body = """
 
 
 """
-# A Tera template to be rendered as the changelog's footer.
-# See https://keats.github.io/tera/docs/#introduction
-footer = """
-> [!NOTE]
->
-> For a list of all the changes up to date, please read [CHANGELOG.md](<REPO>/blob/lazarus/CHANGELOG.md).
-"""
 # Remove leading and trailing whitespaces from the changelog's body.
 trim = true
 # An array of regex based postprocessors to modify the changelog.

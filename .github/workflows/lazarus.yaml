@@ -10,7 +10,7 @@ on:
   push:
     branches: [ lazarus ]
     tags: [ "*" ]
-    paths-ignore: [ "README.md", "LICENSE", "CHANGELOG.md", ".github/cliff.toml" ]
+    paths-ignore: [ "README.md", "LICENSE", ".github/cliff.toml" ]
 
   pull_request:
     branches: [ lazarus ]
