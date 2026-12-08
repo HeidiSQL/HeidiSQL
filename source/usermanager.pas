@@ -1565,7 +1565,7 @@ begin
       if (P.DBObj.NodeType = lntNone) and FocusedUser.IsUser then begin
         // Plugin
         if FPluginModified and (comboPlugins.ItemIndex > 0) then begin
-          FConnection.Query('ALTER USER ' + UserHost + ' IDENTIFIED ' + FSQLPluginPrefix + ' ' + comboPlugins.Text);
+          FConnection.Query('ALTER USER ' + OrgUserHost + ' IDENTIFIED ' + FSQLPluginPrefix + ' ' + comboPlugins.Text);
           FConnection.ShowWarnings;
         end;
 
@@ -1576,7 +1576,7 @@ begin
           3: RequireClause := 'CIPHER '+FConnection.EscapeString(editCipher.Text)+' AND ISSUER '+FConnection.EscapeString(editIssuer.Text)+' AND SUBJECT '+FConnection.EscapeString(editSubject.Text);
           else RequireClause := 'NONE';
         end;
-        FConnection.Query('ALTER USER ' + UserHost + ' REQUIRE ' + RequireClause);
+        FConnection.Query('ALTER USER ' + OrgUserHost + ' REQUIRE ' + RequireClause);
         FConnection.ShowWarnings;
 
         // Resource limits, with 0 by default
@@ -1585,7 +1585,7 @@ begin
         WithClauses.Add('MAX_UPDATES_PER_HOUR '+IntToStr(udMaxUpdates.Position));
         WithClauses.Add('MAX_CONNECTIONS_PER_HOUR '+IntToStr(udMaxConnections.Position));
         WithClauses.Add('MAX_USER_CONNECTIONS '+IntToStr(udMaxUserConnections.Position));
-        FConnection.Query('ALTER USER ' + UserHost + ' WITH ' + Implode(' ', WithClauses));
+        FConnection.Query('ALTER USER ' + OrgUserHost + ' WITH ' + Implode(' ', WithClauses));
         FConnection.ShowWarnings;
         WithClauses.Free;
       end;
