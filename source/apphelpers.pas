@@ -1791,27 +1791,24 @@ end;
 function ReadableBackgroundColor(Col: TColor): TColor;
 const
   MinTextContrast = 4.5;
-  MinGrayTextContrast = 3.0;
 var
   H, L, S: Byte;
   Darken: Boolean;
-  GrayContrast: Double;
 begin
   // Shift the lightness of a user defined background color (e.g. a session color)
-  // towards the theme's window background, until the theme's text colors are readable
+  // towards the theme's window background, until the theme's text color is readable
   // on it. Hue and saturation are kept, so colors stay distinguishable.
+  // Gray text is not considered: some widgetsets, e.g. Qt, provide a gray so light
+  // that only white would keep its contrast.
   Result := Col;
   if Col = clNone then
     Exit;
   ColorToHLS(ColorToRGB(Col), H, L, S);
   // Light text, as in dark mode: darken the background, and vice versa
   Darken := RelativeLuminance(clWindowText) > RelativeLuminance(clWindow);
-  // Gray text never needs more contrast than it has on the default background
-  GrayContrast := Math.Min(MinGrayTextContrast, ContrastRatio(clWindow, clGrayText));
   while True do begin
     Result := HLStoColor(H, L, S);
-    if (ContrastRatio(Result, clWindowText) >= MinTextContrast)
-      and (ContrastRatio(Result, clGrayText) >= GrayContrast) then
+    if ContrastRatio(Result, clWindowText) >= MinTextContrast then
       Break;
     if Darken then begin
       if L = 0 then Break;
