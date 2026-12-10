@@ -139,11 +139,11 @@ jobs:
             api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
             organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
             project-slug: HeidiSQL
-            # TODO: switch back to github.ref_type == 'tag' && 'release-signing' || 'test-signing'
-            # once the SignPath release certificate is available.
-            signing-policy-slug: test-signing
+            # Release signing needs manual approval in SignPath, hence the long timeout
+            signing-policy-slug: ${{ github.ref_type == 'tag' && 'release-signing' || 'test-signing' }}
             github-artifact-id: ${{ steps.upload-unsigned-win64.outputs.artifact-id }}
             wait-for-completion: true
+            wait-for-completion-timeout-in-seconds: 3600
             output-artifact-directory: signed
 
         - name: Upload signed Windows binary
@@ -170,12 +170,35 @@ jobs:
             fi
             "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" create-windows-installer.iss
 
+        - name: Upload unsigned Windows installer
+          id: upload-unsigned-installer
+          if: ${{ matrix.operating-system == 'windows-latest' }}
+          uses: actions/upload-artifact@v6
+          with:
+            name: windows-installer-unsigned
+            path: out/HeidiSQL_*_Setup.exe
+
+        - name: Sign Windows installer via SignPath
+          if: ${{ matrix.operating-system == 'windows-latest' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+          uses: signpath/github-action-submit-signing-request@v3
+          with:
+            api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+            organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+            project-slug: HeidiSQL
+            artifact-configuration-slug: installer
+            signing-policy-slug: ${{ github.ref_type == 'tag' && 'release-signing' || 'test-signing' }}
+            github-artifact-id: ${{ steps.upload-unsigned-installer.outputs.artifact-id }}
+            wait-for-completion: true
+            wait-for-completion-timeout-in-seconds: 3600
+            output-artifact-directory: signed-installer
+
         - name: Upload Windows installer
           if: ${{ matrix.operating-system == 'windows-latest' }}
           uses: actions/upload-artifact@v6
           with:
             name: windows-installer
-            path: out/HeidiSQL_*_Setup.exe
+            # Signed one if available, unsigned one e.g. for fork PRs without SignPath
+            path: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && 'signed-installer/HeidiSQL_*_Setup.exe' || 'out/HeidiSQL_*_Setup.exe' }}
 
         - name: Install GTK2 dev libraries (Ubuntu)
           if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
