@@ -27,7 +27,7 @@
       <MajorVersionNr Value="12"/>
       <MinorVersionNr Value="23"/>
       <RevisionNr Value="1"/>
-      <StringTable CompanyName="Ansgar Becker" FileDescription="HeidiSQL" OriginalFilename="heidisql.exe" ProductName="HeidiSQL"/>
+      <StringTable CompanyName="Ansgar Becker" FileDescription="HeidiSQL" LegalCopyright="Ansgar Becker, see license.txt" OriginalFilename="heidisql.exe" ProductName="HeidiSQL"/>
     </VersionInfo>
     <BuildModes>
       <Item Name="Default" Default="True"/>
