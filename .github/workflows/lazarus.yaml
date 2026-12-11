@@ -469,14 +469,11 @@ jobs:
             - name: Rename macOS app bundle for release
               run: mv dist/heidisql-macos-app.zip "dist/heidisql_${tag#v}_macos_app.zip"
 
-            # TODO: re-enable once the official installer is built in CI again.
-            # Until then, the official Windows installer is built manually on the maintainer's machine
-            # and must not be attached to the GitHub release.
-            # - name: Download Windows installer
-            #   uses: actions/download-artifact@v7
-            #   with:
-            #     name: windows-x64-installer-signed
-            #     path: dist
+            - name: Download signed Windows installer
+              uses: actions/download-artifact@v7
+              with:
+                name: windows-x64-installer-signed
+                path: dist
 
             - name: List files
               run: |
