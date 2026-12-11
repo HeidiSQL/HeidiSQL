@@ -132,12 +132,12 @@ jobs:
             }
             exit 0
 
-        - name: Upload binaries Windows
+        - name: Upload unsigned Windows binary
           id: upload-unsigned-win64
           if: ${{ matrix.operating-system == 'windows-latest' }}
           uses: actions/upload-artifact@v6
           with:
-            name: ${{ matrix.operating-system }}-WIN64
+            name: windows-x64-exe-unsigned
             path: out/win64/heidisql.exe
 
         - name: Sign heidisql.exe via SignPath
@@ -158,7 +158,7 @@ jobs:
           if: ${{ matrix.operating-system == 'windows-latest' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
           uses: actions/upload-artifact@v6
           with:
-            name: ${{ matrix.operating-system }}-WIN64-signed
+            name: windows-x64-exe-signed
             path: signed/heidisql.exe
 
         - name: Install Inno Setup
@@ -183,7 +183,7 @@ jobs:
           if: ${{ matrix.operating-system == 'windows-latest' }}
           uses: actions/upload-artifact@v6
           with:
-            name: windows-installer-unsigned
+            name: windows-x64-installer-unsigned
             path: out/HeidiSQL_*_Setup.exe
 
         - name: Sign Windows installer via SignPath
@@ -200,13 +200,12 @@ jobs:
             wait-for-completion-timeout-in-seconds: 3600
             output-artifact-directory: signed-installer
 
-        - name: Upload Windows installer
-          if: ${{ matrix.operating-system == 'windows-latest' }}
+        - name: Upload signed Windows installer
+          if: ${{ matrix.operating-system == 'windows-latest' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
           uses: actions/upload-artifact@v6
           with:
-            name: windows-installer
-            # Signed one if available, unsigned one e.g. for fork PRs without SignPath
-            path: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' && 'signed-installer/HeidiSQL_*_Setup.exe' || 'out/HeidiSQL_*_Setup.exe' }}
+            name: windows-x64-installer-signed
+            path: signed-installer/HeidiSQL_*_Setup.exe
 
         - name: Install GTK2 dev libraries (Ubuntu)
           if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
@@ -224,7 +223,7 @@ jobs:
           if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
           uses: actions/upload-artifact@v6
           with:
-            name: ${{ matrix.operating-system }}-GTK
+            name: linux-x64-gtk2
             path: out/gtk2/heidisql
 
         - name: Install libqt5pas-dev (Ubuntu)
@@ -243,7 +242,7 @@ jobs:
           if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
           uses: actions/upload-artifact@v6
           with:
-            name: ${{ matrix.operating-system }}-QT5
+            name: linux-x64-qt5
             path: out/qt5/heidisql
 
         - name: Install Qt6 + libqt6pas and patch Lazarus 4.8 (Ubuntu)
@@ -260,7 +259,7 @@ jobs:
           if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
           uses: actions/upload-artifact@v6
           with:
-            name: ${{ matrix.operating-system }}-QT6
+            name: linux-x64-qt6
             path: out/qt6/heidisql
 
         - name: Install FreeTDS (macOS)
@@ -276,7 +275,7 @@ jobs:
           if: ${{ matrix.operating-system == 'macos-15' }}
           uses: actions/upload-artifact@v6
           with:
-            name: ${{ matrix.operating-system }}
+            name: macos-arm64
             path: out/macos/heidisql
 
     build-macos-app:
@@ -295,7 +294,7 @@ jobs:
       - name: Download macOS binary from build matrix
         uses: actions/download-artifact@v7
         with:
-          name: macos-15
+          name: macos-arm64
           path: out/macos
 
       - name: Import code signing certificate
@@ -376,7 +375,7 @@ jobs:
       - name: Upload app bundle artifact
         uses: actions/upload-artifact@v6
         with:
-          name: macos-app-bundle
+          name: macos-arm64-app
           path: heidisql-macos-app.zip
 
       - name: Cleanup keychain
@@ -412,7 +411,7 @@ jobs:
         - name: Upload binaries QT6 ARM64
           uses: actions/upload-artifact@v6
           with:
-            name: ubuntu-26.04-arm-QT6
+            name: linux-arm64-qt6
             path: out/qt6arm/heidisql
 
     release:
@@ -442,30 +441,30 @@ jobs:
             - name: Download Ubuntu GTK
               uses: actions/download-artifact@v7
               with:
-                name: ubuntu-26.04-GTK
+                name: linux-x64-gtk2
                 path: out/gtk2
 
             - name: Download Ubuntu QT5
               uses: actions/download-artifact@v7
               with:
-                name: ubuntu-26.04-QT5
+                name: linux-x64-qt5
                 path: out/qt5
 
             - name: Download Ubuntu QT6
               uses: actions/download-artifact@v7
               with:
-                name: ubuntu-26.04-QT6
+                name: linux-x64-qt6
                 path: out/qt6
 
             - name: Download Ubuntu QT6 ARM64
               uses: actions/download-artifact@v7
               with:
-                name: ubuntu-26.04-arm-QT6
+                name: linux-arm64-qt6
                 path: out/qt6arm
             - name: Download macOS app bundle
               uses: actions/download-artifact@v7
               with:
-                name: macos-app-bundle
+                name: macos-arm64-app
                 path: dist
             - name: Rename macOS app bundle for release
               run: mv dist/heidisql-macos-app.zip "dist/heidisql_${tag#v}_macos_app.zip"
@@ -476,7 +475,7 @@ jobs:
             # - name: Download Windows installer
             #   uses: actions/download-artifact@v7
             #   with:
-            #     name: windows-installer
+            #     name: windows-x64-installer-signed
             #     path: dist
 
             - name: List files
