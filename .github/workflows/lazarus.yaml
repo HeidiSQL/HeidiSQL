@@ -15,6 +15,14 @@ on:
   pull_request:
     branches: [ lazarus ]
 
+  # Manual run, e.g. to test the release certificate without creating a release
+  workflow_dispatch:
+    inputs:
+      release_signing:
+        description: Sign with SignPath release certificate (manual approval)
+        type: boolean
+        default: false
+
 jobs:
 
     build:
@@ -140,7 +148,7 @@ jobs:
             organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
             project-slug: HeidiSQL
             # Release signing needs manual approval in SignPath, hence the long timeout
-            signing-policy-slug: ${{ github.ref_type == 'tag' && 'release-signing' || 'test-signing' }}
+            signing-policy-slug: ${{ (github.ref_type == 'tag' || inputs.release_signing) && 'release-signing' || 'test-signing' }}
             github-artifact-id: ${{ steps.upload-unsigned-win64.outputs.artifact-id }}
             wait-for-completion: true
             wait-for-completion-timeout-in-seconds: 3600
@@ -186,7 +194,7 @@ jobs:
             organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
             project-slug: HeidiSQL
             artifact-configuration-slug: installer
-            signing-policy-slug: ${{ github.ref_type == 'tag' && 'release-signing' || 'test-signing' }}
+            signing-policy-slug: ${{ (github.ref_type == 'tag' || inputs.release_signing) && 'release-signing' || 'test-signing' }}
             github-artifact-id: ${{ steps.upload-unsigned-installer.outputs.artifact-id }}
             wait-for-completion: true
             wait-for-completion-timeout-in-seconds: 3600
