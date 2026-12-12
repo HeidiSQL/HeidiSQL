@@ -612,6 +612,12 @@ begin
   if (SubFormat = efExcel) and (DataType.Category = dtcTemporal) then begin
     Result := ReplaceRegExpr('\.(\d+)$', Result, '');
   end;
+  // Neutralize spreadsheet formulas in text values (CWE-1236). Delimited text stays unchanged for re-imports.
+  if (SubFormat = efExcel)
+    and (not (DataType.Category in [dtcInteger, dtcReal]))
+    and (not Result.IsEmpty)
+    and CharInSet(Result[1], ['=', '+', '-', '@', #9, #13]) then
+    Result := '''' + Result;
 end;
 
 
