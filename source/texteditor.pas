@@ -59,6 +59,8 @@ type
     Findorreplaceagain1: TMenuItem;
     Replacetext1: TMenuItem;
     N1: TMenuItem;
+    N2: TMenuItem;
+    menuPrint: TMenuItem;
     ToolButton1: TToolButton;
     btnCustomizeHighlighter: TToolButton;
     popupHighlighter: TPopupMenu;

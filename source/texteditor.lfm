@@ -315,6 +315,12 @@ object frmTextEditor: TfrmTextEditor
     object Replacetext1: TMenuItem
       Action = MainForm.actQueryReplace
     end
+    object N2: TMenuItem
+      Caption = '-'
+    end
+    object menuPrint: TMenuItem
+      Action = MainForm.actPrintList
+    end
   end
   object popupHighlighter: TPopupMenu
     Left = 352
