@@ -1186,7 +1186,7 @@ function SQLite_Collation(userData: Pointer; lenA: Integer; strA: PAnsiChar; len
 
 implementation
 
-uses apphelpers, loginform, change_password;
+uses LazFileUtils, apphelpers, loginform, change_password;
 
 
 
@@ -3657,13 +3657,13 @@ begin
       FLib.sqlite3_collation_needed(FHandle, Self, SQLite_CollationNeededCallback);
       Query('PRAGMA busy_timeout='+(Parameters.QueryTimeout*1000).ToString);
       // Override "main" database name with custom one
-      FMainDbName := GetFileNameWithoutExtension(MainFile);
+      FMainDbName := ExtractFileNameOnly(MainFile);
       if FLib.sqlite3_db_config(FHandle, SQLITE_DBCONFIG_MAINDBNAME, PAnsiChar(FMainDbName)) <> SQLITE_OK then begin
         Log(lcError, Format('Could not set custom name of "main" database to "%s"', [FMainDbName]));
       end;
       // Attach additional databases
       for i:=1 to FileNames.Count-1 do begin
-        DbAlias := GetFileNameWithoutExtension(FileNames[i]);
+        DbAlias := ExtractFileNameOnly(FileNames[i]);
         Query('ATTACH DATABASE '+EscapeString(FileNames[i])+' AS '+QuoteIdent(DbAlias));
       end;
       // See issue #1186:

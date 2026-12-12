@@ -477,7 +477,6 @@ type
   function UserAgent(OwnerComponent: TComponent): String;
   function CodeIndent(Steps: Integer=1): String;
   function EscapeHotkeyPrefix(Text: String): String;
-  function GetFileNameWithoutExtension(Filename: String): String;
   function GetCommandLine: String;
   // This returns a stable, lowercase name "heidisql", used for configuration files and translations
   function GetApplicationName: String;
@@ -3444,16 +3443,6 @@ function EscapeHotkeyPrefix(Text: String): String;
 begin
   // Issue #1992: Escape ampersand in caption of menus and tabs, preventing underlined hotkey generation
   Result := StringReplace(Text, Menus.cHotkeyPrefix, Menus.cHotkeyPrefix + Menus.cHotkeyPrefix, [rfReplaceAll]);
-end;
-
-function GetFileNameWithoutExtension(Filename: String): String;
-var
-  LastDotPos: Integer;
-begin
-  Result := ExtractFileName(Filename);
-  LastDotPos := Result.LastIndexOf('.');
-  if LastDotPos > -1 then
-    Result := Result.Substring(0, LastDotPos);
 end;
 
 function GetCommandLine: String;

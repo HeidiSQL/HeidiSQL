@@ -6177,7 +6177,7 @@ begin
           NewFiles[i] := ExtractFileName(NewFiles[i]);
         if OldFiles.IndexOf(NewFiles[i]) = -1 then begin
           OldFiles.Add(NewFiles[i]);
-          DbAlias := GetFileNameWithoutExtension(NewFiles[i]);
+          DbAlias := ExtractFileNameOnly(NewFiles[i]);
           Conn.Query('ATTACH DATABASE '+Conn.EscapeString(NewFiles[i])+' AS '+Conn.QuoteIdent(DbAlias));
         end;
       end;
@@ -6213,7 +6213,7 @@ begin
     Obj.Connection.Query('DETACH DATABASE '+Obj.Connection.QuoteIdent(Obj.Database));
     OldFiles := Explode(DELIM, Obj.Connection.Parameters.Hostname);
     for i:=0 to OldFiles.Count-1 do begin
-      DbAlias := GetFileNameWithoutExtension(OldFiles[i]);
+      DbAlias := ExtractFileNameOnly(OldFiles[i]);
       if DbAlias = Obj.Database then begin
         OldFiles.Delete(i);
         Break;

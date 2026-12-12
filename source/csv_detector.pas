@@ -37,7 +37,7 @@ implementation
 
 {$R *.lfm}
 
-uses main;
+uses LazFileUtils, main;
 
 
 
@@ -356,7 +356,7 @@ var
   TableName: String;
 begin
   // Compose CREATE TABLE
-  TableName := GetFileNameWithoutExtension(FLoadDataFrm.editFilename.Text);
+  TableName := ExtractFileNameOnly(FLoadDataFrm.editFilename.Text);
   TableName := FConnection.CleanIdent(TableName);
   Result := 'CREATE TABLE '+FConnection.QuoteIdent(FLoadDataFrm.comboDatabase.Text)+'.'+FConnection.QuoteIdent(TableName)+' (' + sLineBreak;
   for Col in Columns do begin
