@@ -1430,8 +1430,8 @@ type
     function ActiveGrid: TLazVirtualStringTree;
     // Main list or grid of the current tab, the one editFilterVT applies to
     function TabMainTree: TLazVirtualStringTree;
-    // List for copy/print actions: context menu owner, focused tree or TabMainTree; error dialog if none
-    function ActionTree(Sender: TObject): TLazVirtualStringTree;
+    // Target of copy/print actions: context menu owner, focused tree (or SynEdit) or TabMainTree; error dialog if none
+    function ActionControl(Sender: TObject; AllowSynEdit: Boolean): TWinControl;
     // Query result behind a data, query or host grid, or nil
     function GridResult(Grid: TBaseVirtualTree): TDBQuery;
     property ActiveConnection: TDBConnection read GetActiveConnection;
@@ -3165,14 +3165,18 @@ end;
 }
 procedure TMainForm.actPrintListExecute(Sender: TObject);
 var
+  Control: TWinControl;
   List: TLazVirtualStringTree;
+  Memo: TSynEdit;
+  Exporter: TSynExporterHTML;
+  Stream: TStringStream;
   Col: TColumnIndex;
   Node: PVirtualNode;
   HTML, Style, Filename: String;
 begin
-  // Print contents of a list or grid: write it to a HTML file and let the web browser print it
-  List := ActionTree(Sender);
-  if not Assigned(List) then
+  // Print contents of a list, grid or editor: write it to a HTML file and let the web browser print it
+  Control := ActionControl(Sender, True);
+  if not Assigned(Control) then
     Exit;
 
   HTML := '<!DOCTYPE html>' + sLineBreak +
@@ -3181,35 +3185,60 @@ begin
     '<style>' + sLineBreak +
     'table { border-collapse:collapse; }' + sLineBreak +
     'th, td { border:1px solid #888; padding:2px 6px; vertical-align:top; text-align:left; font:10pt sans-serif; white-space:pre-wrap; }' + sLineBreak +
+    'pre { font-size:10pt; white-space:pre-wrap; }' + sLineBreak +
     '</style>' + sLineBreak +
-    '</head><body onload="window.print()">' + sLineBreak +
-    '<table><thead><tr>';
-  Col := List.Header.Columns.GetFirstVisibleColumn(True);
-  while Col > NoColumn do begin
-    HTML := HTML + '<th>' + HTMLSpecialChars(List.Header.Columns[Col].Text) + '</th>';
-    Col := List.Header.Columns.GetNextVisibleColumn(Col);
-  end;
-  HTML := HTML + '</tr></thead>' + sLineBreak + '<tbody>' + sLineBreak;
-  Node := List.GetFirstVisible;
-  while Assigned(Node) do begin
-    HTML := HTML + '<tr>';
+    '</head><body onload="window.print()">' + sLineBreak;
+
+  if Control is TSynEdit then begin
+    Memo := TSynEdit(Control);
+    if Assigned(Memo.Highlighter) then begin
+      // Highlighted text as <pre> fragment, with the highlighter's colors and font styles
+      Exporter := TSynExporterHTML.Create(nil);
+      Stream := TStringStream.Create('');
+      try
+        Exporter.Options := [heoFragmentOnly];
+        Exporter.Font.Name := Memo.Font.Name;
+        Exporter.Highlighter := Memo.Highlighter;
+        Exporter.ExportAll(Memo.Lines);
+        Exporter.SaveToStream(Stream);
+        HTML := HTML + Stream.DataString;
+      finally
+        Stream.Free;
+        Exporter.Free;
+      end;
+    end else
+      HTML := HTML + '<pre>' + HTMLSpecialChars(Memo.Text) + '</pre>';
+  end else begin
+    List := Control as TLazVirtualStringTree;
+    HTML := HTML + '<table><thead><tr>';
     Col := List.Header.Columns.GetFirstVisibleColumn(True);
     while Col > NoColumn do begin
-      Style := '';
-      if List.Header.Columns[Col].Alignment = taRightJustify then
-        Style := 'text-align:right;';
-      // Indent tree levels in the first column
-      if (Col = List.Header.Columns.GetFirstVisibleColumn(True)) and (List.GetNodeLevel(Node) > 0) then
-        Style := Style + 'padding-left:' + IntToStr(List.GetNodeLevel(Node) * 20) + 'px;';
-      if Style <> '' then
-        Style := ' style="' + Style + '"';
-      HTML := HTML + '<td' + Style + '>' + HTMLSpecialChars(List.Text[Node, Col]) + '</td>';
+      HTML := HTML + '<th>' + HTMLSpecialChars(List.Header.Columns[Col].Text) + '</th>';
       Col := List.Header.Columns.GetNextVisibleColumn(Col);
     end;
-    HTML := HTML + '</tr>' + sLineBreak;
-    Node := List.GetNextVisible(Node);
+    HTML := HTML + '</tr></thead>' + sLineBreak + '<tbody>' + sLineBreak;
+    Node := List.GetFirstVisible;
+    while Assigned(Node) do begin
+      HTML := HTML + '<tr>';
+      Col := List.Header.Columns.GetFirstVisibleColumn(True);
+      while Col > NoColumn do begin
+        Style := '';
+        if List.Header.Columns[Col].Alignment = taRightJustify then
+          Style := 'text-align:right;';
+        // Indent tree levels in the first column
+        if (Col = List.Header.Columns.GetFirstVisibleColumn(True)) and (List.GetNodeLevel(Node) > 0) then
+          Style := Style + 'padding-left:' + IntToStr(List.GetNodeLevel(Node) * 20) + 'px;';
+        if Style <> '' then
+          Style := ' style="' + Style + '"';
+        HTML := HTML + '<td' + Style + '>' + HTMLSpecialChars(List.Text[Node, Col]) + '</td>';
+        Col := List.Header.Columns.GetNextVisibleColumn(Col);
+      end;
+      HTML := HTML + '</tr>' + sLineBreak;
+      Node := List.GetNextVisible(Node);
+    end;
+    HTML := HTML + '</tbody></table>';
   end;
-  HTML := HTML + '</tbody></table></body></html>' + sLineBreak;
+  HTML := HTML + sLineBreak + '</body></html>' + sLineBreak;
 
   Filename := GetTempDir + APPNAME + '-print.html';
   SaveUnicodeFile(Filename, HTML, UTF8NoBOMEncoding);
@@ -12526,7 +12555,7 @@ var
 begin
   // Copy tree nodes as CSV, from any VirtualTree, not only from data or result grids
   // See issue #2083
-  Grid := ActionTree(Sender);
+  Grid := ActionControl(Sender, False) as TLazVirtualStringTree;
   if not Assigned(Grid) then
     Exit;
 
@@ -13791,21 +13820,27 @@ begin
 end;
 
 
-function TMainForm.ActionTree(Sender: TObject): TLazVirtualStringTree;
+function TMainForm.ActionControl(Sender: TObject; AllowSynEdit: Boolean): TWinControl;
 var
   Control: TComponent;
+
+  function Usable(C: TComponent): Boolean;
+  begin
+    Result := (C is TLazVirtualStringTree) or (AllowSynEdit and (C is TSynEdit));
+  end;
+
 begin
-  // Return the list or tree an action like copy or print refers to: the one with the context menu,
+  // Return the list, tree or editor an action like copy or print refers to: the one with the context menu,
   // the focused one, or the main list of the current tab. Shows an error if there is none.
   Control := PopupComponent(Sender);
-  if not (Control is TLazVirtualStringTree) then begin
+  if not Usable(Control) then begin
     // Also find the tree when one of its inplace editors is focused
     Control := Screen.ActiveControl;
-    while Assigned(Control) and not (Control is TLazVirtualStringTree) do
+    while Assigned(Control) and not Usable(Control) do
       Control := TControl(Control).Parent;
   end;
-  if Control is TLazVirtualStringTree then
-    Result := TLazVirtualStringTree(Control)
+  if Usable(Control) then
+    Result := TWinControl(Control)
   else
     Result := TabMainTree;
   if not Assigned(Result) then begin
