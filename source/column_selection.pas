@@ -134,7 +134,7 @@ end;
 
 procedure TfrmColumnSelection.editFilterButtonClick(Sender: TObject);
 begin
-  if IsNotEmpty(editFilter.Text) then begin
+  if editFilter.Text <> '' then begin
     FLastFilter := editFilter.Text;
     editFilter.Text := '';
   end else if not FLastFilter.IsEmpty then begin
@@ -201,7 +201,7 @@ begin
   TempList.Sorted := chkSort.Checked;
   for i:=0 to Mainform.SelectedTableColumns.Count-1 do begin
     Col := Mainform.SelectedTableColumns[i].Name;
-    if IsEmpty(editFilter.Text) or (Pos(LowerCase(editFilter.Text), LowerCase(Col)) > 0) then
+    if (editFilter.Text = '') or (Pos(LowerCase(editFilter.Text), LowerCase(Col)) > 0) then
       TempList.Add(Col);
   end;
   chklistColumns.Clear;

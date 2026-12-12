@@ -1050,7 +1050,7 @@ function TfrmExtFileDialog.GetFileName: String;
 begin
   if (editFilename.Text <> '') and (ShellTreeView.Selected <> nil) then begin
     Result := ShellTreeView.Path + editFilename.Text;
-    if IsEmpty(ExtractFileExt(Result)) and (not FDefaultExt.IsEmpty) then
+    if (ExtractFileExt(Result) = '') and (not FDefaultExt.IsEmpty) then
       Result := Result + '.' + FDefaultExt;
   end
   else if ShellListView.Selected <> nil then

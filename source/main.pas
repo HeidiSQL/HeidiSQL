@@ -4406,7 +4406,7 @@ begin
     end;
   end;
 
-  if not FileHints.IsEmpty then begin
+  if FileHints.Count > 0 then begin
     if MainFormAfterCreateDone then
       MessageDialog(FileHints.Text, mtInformation, [mbOK])
     else begin
@@ -8700,7 +8700,7 @@ begin
     // Stop here
     if Act = actRemoveFilter then
       Break;
-    if not IsEmpty(Act.Hint) then
+    if Act.Hint <> '' then
       Act.Caption := StrEllipsis(Act.Hint, 100);
   end;
 

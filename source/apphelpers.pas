@@ -450,8 +450,6 @@ type
   function StringListCompareAnythingDesc(List: TStringList; Index1, Index2: Integer): Integer;
   function StringListCompareByValue(List: TStringList; Index1, Index2: Integer): Integer;
   function StringListCompareByLength(List: TStringList; Index1, Index2: Integer): Integer;
-  function IsEmpty(Str: String): Boolean;
-  function IsNotEmpty(Str: String): Boolean;
   function IfEmpty(Str: String; WhenEmpty: String): String;
   function MessageDialog(const Msg: string; DlgType: TMsgDlgType; Buttons: TMsgDlgButtons): Integer; overload;
   function MessageDialog(const Title, Msg: string; DlgType: TMsgDlgType; Buttons: TMsgDlgButtons; KeepAskingSetting: TAppSettingIndex=asUnused; FooterText: String=''): Integer; overload;
@@ -2425,19 +2423,6 @@ begin
   Result := CompareValue(List[Index2].Length, List[Index1].Length);
 end;
 
-
-// Return modification date/time from passed file name
-function IsEmpty(Str: String): Boolean;
-begin
-  // Alternative version of "Str = ''"
-  Result := Str = '';
-end;
-
-function IsNotEmpty(Str: String): Boolean;
-begin
-  // Alternative version of "Str <> ''"
-  Result := Str <> '';
-end;
 
 function IfEmpty(Str: String; WhenEmpty: String): String;
 begin

@@ -1485,12 +1485,12 @@ begin
   if FAdded then begin
     FocusedUser.Username := editUsername.Text;
     FocusedUser.Host := editFromHost.Text;
-    if IsEmpty(editPassword.Text) and FocusedUser.IsUser then
+    if (editPassword.Text = '') and FocusedUser.IsUser then
       FocusedUser.Problem := upEmptyPassword;
   end else begin
     if (FocusedUser.Problem=upNone)
       and editPassword.Modified
-      and IsEmpty(editPassword.Text)
+      and (editPassword.Text = '')
       then
       FocusedUser.Problem := upEmptyPassword
   end;
@@ -1972,7 +1972,7 @@ begin
     rx.Expression := '\bSUBJECT\s+''([^'']+)';
     if rx.Exec(RequireClause) then
       Subject := rx.Match[1];
-    if IsNotEmpty(Cipher) or IsNotEmpty(Issuer) or IsNotEmpty(Subject) then
+    if (Cipher <> '') or (Issuer <> '') or (Subject <> '') then
       SSL := 3;
   end;
   // WITH .. GRANT OPTION
