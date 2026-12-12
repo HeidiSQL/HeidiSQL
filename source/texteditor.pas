@@ -265,7 +265,7 @@ begin
   end;
   if Assigned(Detected) then
     SelectLineBreaks(Detected);
-  if (Length(text) > SIZE_KB*10) then begin
+  if (Length(text) > SIZE_MB) then begin
     MainForm.LogSQL(_('Auto-disabling wordwrap and syntax highlighter for large text'));
     btnWrap.Enabled := False;
     comboHighlighter.Enabled := False;
