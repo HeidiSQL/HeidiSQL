@@ -474,6 +474,8 @@ begin
 end;
 
 procedure TBaseGridEditorLink.DoKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+var
+  Msg: TMsg;
 begin
   FLastKeyDown := Key;
   FLastShiftState := Shift;
@@ -481,7 +483,14 @@ begin
     // Cancel by Escape
     VK_ESCAPE: FTree.CancelEditNode;
     // Apply changes and end editing by [Ctrl +] Enter or Tab
-    VK_RETURN, VK_TAB: FTree.EndEditNode;
+    VK_RETURN, VK_TAB: begin
+      // Drop the WM_CHAR which TranslateMessage already queued for this key.
+      // Ending the edit unhooks TempWindowProc, while the control is freed
+      // only deferred, so the native edit would receive it and beep.
+      if Sender is TWinControl then
+        PeekMessage(Msg, TWinControl(Sender).Handle, WM_CHAR, WM_CHAR, PM_REMOVE);
+      FTree.EndEditNode;
+    end;
   end;
 end;
 
