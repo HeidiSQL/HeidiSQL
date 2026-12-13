@@ -240,10 +240,14 @@ begin
   // The font *size* is deliberately not touched here: it is scaled by the VCL
   // according to the user's DPI (form scaling), and setting it again would
   // result in double enlargement. See issue #3204.
+  // Exception: unofficial setting GUIFontSize2, only in registry/portable
+  // settings, not in the preferences dialog.
   GUIFontName := AppSettings.ReadString(asGUIFontName);
   if not GUIFontName.IsEmpty then begin
     // Apply user specified font
     AFont.Name := GUIFontName;
+    if AppSettings.ValueExists(asGUIFontSize2) then
+      AFont.Size := AppSettings.ReadInt(asGUIFontSize2);
   end else begin
     // Apply system font. See issue #3204.
     // Code taken from http://www.gerixsoft.com/blog/delphi/system-font
