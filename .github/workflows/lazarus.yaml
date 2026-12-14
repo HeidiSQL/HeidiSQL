@@ -121,16 +121,17 @@ jobs:
           if: ${{ matrix.operating-system == 'windows-latest' }}
           shell: pwsh
           run: |
-            & .\extra\peflags\peflags.exe .\out\win64\heidisql.exe --check --policy
-            $code = $LASTEXITCODE
-            Write-Host "peflags policy exit code: $code"
-            if (($code -band 1) -ne 0) { throw 'DYNAMICBASE not set' }
-            if (($code -band 4) -ne 0) { throw 'NXCOMPAT not set' }
-            if (($code -band 8) -ne 0) { throw 'HIGH_ENTROPY_VA not set on PE32+' }
-            if (($code -band 2) -ne 0) {
-              Write-Warning 'ASLR is not effective on the Lazarus Windows build due to missing/unusable relocation directory.'
-            }
-            exit 0
+            # Flags come from $SETPE* directives in heidisql.lpr, relocations from -WB -WR
+            $b = [IO.File]::ReadAllBytes('.\out\win64\heidisql.exe')
+            $pe = [BitConverter]::ToInt32($b, 0x3c)
+            $opt = $pe + 24
+            $dllChar = [BitConverter]::ToUInt16($b, $opt + 70)
+            $subsys = [BitConverter]::ToUInt16($b, $opt + 48)
+            $relocSize = [BitConverter]::ToUInt32($b, $opt + 112 + 5*8 + 4)
+            Write-Host ("DllCharacteristics 0x{0:X4}, subsystem version {1}, reloc size {2}" -f $dllChar, $subsys, $relocSize)
+            if (($dllChar -band 0x0160) -ne 0x0160) { throw 'DYNAMICBASE, NXCOMPAT or HIGH_ENTROPY_VA not set' }
+            if ($subsys -lt 6) { throw 'Subsystem version below 6.0' }
+            if ($relocSize -eq 0) { throw 'No relocation directory, ASLR not effective' }
 
         - name: Upload unsigned Windows binary
           id: upload-unsigned-win64

@@ -12,7 +12,6 @@ BINQT5 := ./out/qt5/heidisql
 BINQT6 := ./out/qt6/heidisql
 BINQT6ARM := ./out/qt6arm/heidisql
 BINMACOS := ./out/macos/heidisql
-PEFLAGS := ./extra/peflags/peflags.exe
 
 # Make shell magic to get version from somewhere
 #VERSION := shell magic
@@ -49,8 +48,6 @@ build-win64:
 	bash ./lazbuild-with-buildnr.sh lazbuild $(OPTS) $(LPI)
 	@mkdir -p ./out/win64
 	@mv -v "$(BIN).exe" "$(BINWIN64)"
-	@"$(PEFLAGS)" "$(BINWIN64)" --set --all
-	@"$(PEFLAGS)" "$(BINWIN64)" --check
 
 run-win64:
 	@echo "Not implemented yet."

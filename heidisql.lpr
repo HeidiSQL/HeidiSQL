@@ -17,6 +17,16 @@ uses
 
 {$R *.res}
 
+// Subsystem version 6.0 like Delphi, otherwise Windows treats the exe as pre-Vista app, with legacy window frame metrics
+{$IFDEF WINDOWS}
+{$SETPEOSVERSION 6.0}
+{$SETPESUBSYSVERSION 6.0}
+{$ENDIF}
+// FPC writes no DllCharacteristics by default: enable ASLR (relocations come from -WB -WR), DEP and high entropy ASLR
+{$IFDEF WIN64}
+{$SETPEOPTFLAGS $0160}
+{$ENDIF}
+
 // Export the callback from unit loginform, so that libmysqlclient's "dialog"
 // authentication plugin can find it in the executable's export table.
 // FPC only allows exports in the main program, not in units, and not on macOS
