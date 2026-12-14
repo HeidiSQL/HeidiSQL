@@ -443,9 +443,10 @@ var
 begin
   RestoreListSetup(ListSessions);
 
-  // Detect settings and files stored by a previous version, once per show
-  FV12DataExists := AppSettings.WinRegistryExists
-    or AppSettings.WinUserAppDataExists;
+  // Detect settings and files stored by a previous version, once per show.
+  // Not in portable mode: a portable copy must not take over the machine's settings.
+  FV12DataExists := (not AppSettings.PortableMode)
+    and (AppSettings.WinRegistryExists or AppSettings.WinUserAppDataExists);
   UpdateV12ImportControls;
 
   // Init sessions tree
