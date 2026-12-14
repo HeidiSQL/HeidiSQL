@@ -161,6 +161,38 @@ jobs:
             name: windows-x64-exe-signed
             path: signed/heidisql.exe
 
+        - name: Select Windows binary for installer and portable
+          if: ${{ matrix.operating-system == 'windows-latest' }}
+          run: |
+            # Prefer the signed binary, fall back to the unsigned one (e.g. fork PRs without SignPath)
+            if [ -f signed/heidisql.exe ]; then
+              cp signed/heidisql.exe out/heidisql.exe
+            else
+              cp out/win64/heidisql.exe out/heidisql.exe
+            fi
+
+        # Same files as the installer, plus portable.lock. Uploaded as a folder, so the
+        # artifact download (e.g. via nightly.link) is the portable zip itself. The release
+        # job zips it again under the versioned file name.
+        - name: Prepare portable folder (Windows)
+          if: ${{ matrix.operating-system == 'windows-latest' }}
+          run: |
+            P=out/portable
+            mkdir -p $P/plugins $P/locale
+            cp out/heidisql.exe license.txt LICENSE LICENSE-openssl $P/
+            cp extra/dll/*.* $P/
+            cp extra/dll/plugins/*.dll $P/plugins/
+            cp extra/ini/functions-*.ini $P/
+            cp extra/locale/*.mo $P/locale/
+            touch $P/portable.lock
+
+        - name: Upload portable folder (Windows)
+          if: ${{ matrix.operating-system == 'windows-latest' }}
+          uses: actions/upload-artifact@v6
+          with:
+            name: windows-x64-portable
+            path: out/portable/
+
         - name: Install Inno Setup
           if: ${{ matrix.operating-system == 'windows-latest' }}
           shell: pwsh
@@ -169,13 +201,6 @@ jobs:
         - name: Build Windows installer
           if: ${{ matrix.operating-system == 'windows-latest' }}
           run: |
-            # Prefer the signed binary, fall back to the unsigned one (e.g. fork PRs without SignPath)
-            mkdir -p out
-            if [ -f signed/heidisql.exe ]; then
-              cp signed/heidisql.exe out/heidisql.exe
-            else
-              cp out/win64/heidisql.exe out/heidisql.exe
-            fi
             "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" create-windows-installer.iss
 
         - name: Upload unsigned Windows installer
@@ -474,6 +499,15 @@ jobs:
               with:
                 name: windows-x64-installer-signed
                 path: dist
+
+            - name: Download Windows portable folder
+              uses: actions/download-artifact@v7
+              with:
+                name: windows-x64-portable
+                path: out/portable
+            - name: Create Windows portable zip
+              run: |
+                (cd out/portable && zip -r -X "$GITHUB_WORKSPACE/dist/HeidiSQL_${tag#v}_64_Portable.zip" .)
 
             - name: List files
               run: |
