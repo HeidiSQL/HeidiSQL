@@ -4319,7 +4319,7 @@ begin
           if FLib.sqlite3_column_type(QueryResult, i) = SQLITE_BLOB then begin
             NumBytes := FLib.sqlite3_column_bytes(QueryResult, i);
             SetString(AnsiStr, PAnsiChar(FLib.sqlite3_column_blob(QueryResult, i)), NumBytes);
-            Value.OldText := String(AnsiStr);
+            Value.OldText := BinToString(AnsiStr);
             Value.OldIsNull := False;
           end else begin
             Value.OldText := DecodeAPIString(FLib.sqlite3_column_text(QueryResult, i));
@@ -6200,7 +6200,7 @@ var
   Ansi: AnsiString;
 begin
   // Return a binary value as hex AnsiString
-  Ansi := AnsiString(BinValue);
+  Ansi := StringToBin(BinValue);
   BinLen := Length(Ansi);
   if BinLen = 0 then begin
     Result := EscapeString('');
@@ -10144,7 +10144,7 @@ begin
   if ColumnExists(Column) then begin
     if FEditingPrepared and Assigned(FCurrentUpdateRow) then begin
       // Row was edited and only valid in a TGridRow
-      AnsiStr := AnsiString(FCurrentUpdateRow[Column].NewText);
+      AnsiStr := StringToBin(FCurrentUpdateRow[Column].NewText);
     end else begin
       // The normal case: Fetch cell from mysql result
       SetString(AnsiStr, FCurrentRow[Column], FColumnLengths[Column]);
@@ -10175,7 +10175,7 @@ begin
       // The normal case: Fetch cell from mysql result
       SetString(AnsiStr, FCurrentRow[Column], FColumnLengths[Column]);
       if Datatype(Column).Category in [dtcBinary, dtcSpatial] then
-        Result := String(AnsiStr)
+        Result := BinToString(AnsiStr)
       else
         Result := Connection.DecodeAPIString(AnsiStr);
       // Create string bitmask for BIT fields. The server sends ceil(M/8) raw bytes,
@@ -10216,7 +10216,7 @@ begin
     Exit;
   if FEditingPrepared and Assigned(FCurrentUpdateRow) then begin
     // Row was loaded fully or edited, values only valid in the update row. Col() returns raw bytes.
-    AnsiStr := AnsiString(FCurrentUpdateRow[Column].NewText);
+    AnsiStr := StringToBin(FCurrentUpdateRow[Column].NewText);
     SetLength(baData, Length(AnsiStr));
     if Length(AnsiStr) > 0 then
       Move(AnsiStr[1], baData[0], Length(AnsiStr));
@@ -10267,7 +10267,7 @@ begin
             BinData := nil;
             if GetColBinData(Column, BinData) and (Length(BinData) > 0) then begin
               SetString(AnsiStr, PAnsiChar(@BinData[0]), Length(BinData));
-              Result := String(AnsiStr);
+              Result := BinToString(AnsiStr);
             end;
           end;
           else
@@ -10299,7 +10299,7 @@ begin
     end else begin
       SetString(AnsiStr, FConnection.Lib.PQgetvalue(FCurrentResults, FRecNoLocal, Column), FColumnLengths[Column]);
       if Datatype(Column).Category in [dtcBinary, dtcSpatial] then
-        Result := String(AnsiStr)
+        Result := BinToString(AnsiStr)
       else if (Datatype(Column).Index = dbdtBool) and (Length(AnsiStr) > 0) then
         Result := IfThen(AnsiStr='t', 'true', 'false')
       else
@@ -10319,9 +10319,9 @@ begin
   Result := False;
   if ColumnExists(Column) then begin
     if FEditingPrepared and Assigned(FCurrentUpdateRow) then begin
-      AnsiStr := AnsiString(FCurrentUpdateRow[Column].NewText);
+      AnsiStr := StringToBin(FCurrentUpdateRow[Column].NewText);
     end else begin
-      AnsiStr := AnsiString(FCurrentResults[FRecNoLocal][Column].OldText);
+      AnsiStr := StringToBin(FCurrentResults[FRecNoLocal][Column].OldText);
     end;
     Len := Length(AnsiStr);
     SetLength(baData, Len);

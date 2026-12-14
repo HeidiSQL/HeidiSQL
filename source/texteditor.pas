@@ -222,7 +222,7 @@ begin
     Hex := GetHexText;
     SetLength(Bin, Length(Hex) div 2);
     HexToBin(PWideChar(Hex), PAnsiChar(Bin), Length(Bin));
-    Exit(String(Bin));
+    Exit(BinToString(Bin));
   end;
   Result := MemoText.Text;
   // Convert linebreaks back to selected

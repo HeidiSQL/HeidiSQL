@@ -378,6 +378,8 @@ type
   procedure StreamToClipboard(Text, HTML: TStream);
   function WideHexToBin(text: String): AnsiString;
   function BinToWideHex(bin: AnsiString): String;
+  function BinToString(const Bin: AnsiString): String;
+  function StringToBin(const Text: String): AnsiString;
   procedure FixVT(VT: TVirtualStringTree; MultiLineCount: Word=1);
   function GetTextHeight(Font: TFont): Integer;
   function ColorAdjustBrightness(Col: TColor; Shift: SmallInt): TColor;
@@ -483,6 +485,41 @@ begin
   SetLength(buf, Length(bin) * 2);
   BinToHex(@bin[1], PAnsiChar(buf), Length(bin));
   Result := String(buf);
+end;
+
+
+var
+  BinViaAnsiCodepage: Boolean;
+  CPInfoACP: TCPInfo;
+
+function BinToString(const Bin: AnsiString): String;
+var
+  i: Integer;
+begin
+  // Binary data in a String, see GitHub issue #2683. Single byte ANSI codepages convert losslessly
+  // and show binary-as-text as before. UTF-8 and multibyte codepages would replace invalid
+  // bytes, so map each byte to the char with the same number there.
+  if BinViaAnsiCodepage then
+    Exit(String(Bin));
+  SetLength(Result, Length(Bin));
+  for i:=1 to Length(Bin) do
+    Result[i] := Char(Byte(Bin[i]));
+end;
+
+function StringToBin(const Text: String): AnsiString;
+var
+  i: Integer;
+begin
+  // Counterpart of BinToString
+  if BinViaAnsiCodepage then
+    Exit(AnsiString(Text));
+  SetLength(Result, Length(Text));
+  for i:=1 to Length(Text) do begin
+    if Ord(Text[i]) > $FF then
+      Result[i] := '?'
+    else
+      Result[i] := AnsiChar(Ord(Text[i]));
+  end;
 end;
 
 
@@ -5065,6 +5102,8 @@ NumberChars := ['0'..'9', FormatSettings.DecimalSeparator, FormatSettings.Thousa
 LibHandleUser32 := LoadLibrary('User32.dll');
 
 UTF8NoBOMEncoding := TUTF8NoBOMEncoding.Create;
+
+BinViaAnsiCodepage := GetCPInfo(CP_ACP, CPInfoACP) and (CPInfoACP.MaxCharSize = 1);
 
 DateTimeNever := MinDateTime;
 

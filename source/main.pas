@@ -3786,11 +3786,11 @@ begin
         if Length(BinData) > 0 then
           SetString(Content, PAnsiChar(@BinData[0]), Length(BinData));
       end else
-        Content := AnsiString(Results.Col(ResultCol));
+        Content := StringToBin(Results.Col(ResultCol));
     except
       // Not implemented on this connection type
       on E:EDbError do
-        Content := AnsiString(Results.Col(ResultCol));
+        Content := StringToBin(Results.Col(ResultCol));
     end;
     StrLen := Length(Content);
     ContentStream := TMemoryStream.Create;
@@ -3893,7 +3893,7 @@ begin
     RowNum := Grid.GetNodeData(Grid.FocusedNode);
     Results.RecNo := RowNum^;
     if Results.DataType(Grid.FocusedColumn-1).Category in [dtcBinary, dtcSpatial] then
-      Content := AnsiString(Results.Col(Grid.FocusedColumn-1))
+      Content := StringToBin(Results.Col(Grid.FocusedColumn-1))
     else
       Content := Utf8Encode(Results.Col(Grid.FocusedColumn-1));
     StrLen := Length(Content);
