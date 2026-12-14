@@ -46,7 +46,10 @@
           <Conditionals Value="CustomOptions := CustomOptions + &apos; -Fuextra/fpc-src/mssql&apos;;
 
 if TargetOS=&apos;darwin&apos; then
-  CustomOptions := CustomOptions + &apos; -Fl/opt/homebrew/lib -Fl/usr/local/lib&apos;;"/>
+  CustomOptions := CustomOptions + &apos; -Fl/opt/homebrew/lib -Fl/usr/local/lib&apos;;
+
+if TargetOS=&apos;win64&apos; then
+  CustomOptions := CustomOptions + &apos; -WB -WR&apos;;"/>
           <CodeGeneration>
             <Checks>
               <IOChecks Value="True"/>
