@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Build HeidiSQL through lazbuild, with the current commit count of the
-# branch injected as BuildNr in heidisql.lpi. The committed BuildNr is 0,
-# which means "derive from commit count". Major, minor and revision numbers
+# branch plus 10000 injected as BuildNr in heidisql.lpi. The committed BuildNr
+# is 0, which means "derive from commit count". The offset keeps v13 build
+# numbers above the v12 revisions (r6783), as the v12 updater only offers a
+# release with a higher revision than its own. Major, minor and revision numbers
 # are managed manually in heidisql.lpi and are not touched here.
 #
 # The Lazarus IDE does not write BuildNr=0 (the default value) back into the
@@ -23,7 +25,7 @@ if [ $# -eq 0 ] || ! command -v "$1" >/dev/null 2>&1; then
   exit 1
 fi
 LPI=heidisql.lpi
-BUILDNR="${BUILDNR:-$(git rev-list --count HEAD 2>/dev/null || echo 0)}"
+BUILDNR="${BUILDNR:-$(( $(git rev-list --count HEAD 2>/dev/null || echo 0) + 10000 ))}"
 
 backup="$(mktemp)"
 trap 'mv -f "$backup" "$LPI"' EXIT

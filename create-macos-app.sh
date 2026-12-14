@@ -93,13 +93,14 @@ get_version_from_lpi() {
   minor=$(xmllint --xpath 'string(//CONFIG/ProjectOptions/VersionInfo/MinorVersionNr/@Value)' "$lpi" 2>/dev/null || true)
   release=$(xmllint --xpath 'string(//CONFIG/ProjectOptions/VersionInfo/RevisionNr/@Value)' "$lpi" 2>/dev/null || true)
   build=$(xmllint --xpath 'string(//CONFIG/ProjectOptions/VersionInfo/BuildNr/@Value)' "$lpi" 2>/dev/null || true)
-  # BuildNr=0 means "not committed": derive it from the commit count, so the
+  # BuildNr=0 means "not committed": derive it from the commit count plus
+  # 10000 (offset above the v12 revisions), so the
   # app bundle version matches what lazbuild-with-buildnr.sh injected into the
   # lpi while building. The element can also be missing entirely: the Lazarus
   # IDE does not write BuildNr=0 (the default) back into the lpi, and then
   # xmllint yields an empty string here, which this check catches as well.
   if [[ -z "$build" || "$build" == "0" ]]; then
-    build=$(git rev-list --count HEAD 2>/dev/null || echo 0)
+    build=$(( $(git rev-list --count HEAD 2>/dev/null || echo 0) + 10000 ))
   fi
 
   if [[ -n "$major" && -n "$minor" ]]; then
