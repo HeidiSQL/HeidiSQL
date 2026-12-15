@@ -12,12 +12,15 @@ interface
 
 uses
   Classes, SysUtils, SynEdit, SynEditKeyCmds, SynEditHighlighter, laz.VirtualTrees,
-  Graphics, SynCompletion
+  Graphics, SynCompletion, LCLVersion
   {$IFDEF HEIDI_LINUX_QT}
   , Forms, LMessages, LResources
   {$ENDIF};
 
 type
+
+  // Highlighter attribute class, in Lazarus 5 an alias of TLazEditHighlighterAttributes
+  TSynAttri = TSynHighlighterAttributes;
 
   // VirtualTreeView fixes for Linux Qt.
   THeidiVirtualStringTree = class(TLazVirtualStringTree)
@@ -63,10 +66,13 @@ type
     public
       function GetTextLen: Integer;
       function HasText: Boolean;
+      // Lazarus 5 returns the base class TLazEditTextAttribute here
+      function GetAttriAtRowCol(XY: TPoint; out Token: string; out Attri: TSynAttri): Boolean;
+      function GetAttriAtRowColEx(XY: TPoint; out Token: string; out TokenType, Start: Integer; out Attri: TSynAttri): Boolean;
   end;
-  TSynHighlighterAttributesHelper = class helper for TSynHighlighterAttributes
+  TSynAttriHelper = class helper for TSynAttri
     public
-      procedure AssignColorAndStyle(Source: TSynHighlighterAttributes);
+      procedure AssignColorAndStyle(Source: TSynAttri);
   end;
   TSynCompletionHelper = class helper for TSynCompletion
     public
@@ -85,13 +91,30 @@ type
   end;
 
 function CreateVirtualStringTree(AOwner: TComponent): TLazVirtualStringTree;
+// Attribute[] returns the base class TLazEditTextAttribute in Lazarus 5
+function SynAttr(Highlighter: TSynCustomHighlighter; Index: Integer): TSynAttri;
 
 
 implementation
 
-{$IFDEF HEIDI_LINUX_QT}
 uses
-  Math, LazUTF8;
+  Math
+  {$IF LCL_FULLVERSION >= 5000000}
+  , LazEditTextAttributes
+  {$ENDIF}
+  {$IFDEF HEIDI_LINUX_QT}
+  , LazUTF8
+  {$ENDIF};
+
+type
+  // Out parameter type of TSynEdit.GetHighlighterAttriAtRowCol(Ex)
+  {$IF LCL_FULLVERSION >= 5000000}
+  TSynAttriOut = TLazEditTextAttribute;
+  {$ELSE}
+  TSynAttriOut = TSynAttri;
+  {$ENDIF}
+
+{$IFDEF HEIDI_LINUX_QT}
 
 procedure THeidiLRSObjectReader.BeginComponent(var Flags: TFilerFlags;
   var AChildPos: Integer; var CompClassName, CompName: String);
@@ -370,7 +393,28 @@ begin
   Result := not Trim(Text).IsEmpty;
 end;
 
-procedure TSynHighlighterAttributesHelper.AssignColorAndStyle(Source: TSynHighlighterAttributes);
+function TSynEditHelper.GetAttriAtRowCol(XY: TPoint; out Token: string; out Attri: TSynAttri): Boolean;
+var
+  A: TSynAttriOut;
+begin
+  Result := GetHighlighterAttriAtRowCol(XY, Token, A);
+  Attri := TSynAttri(A);
+end;
+
+function TSynEditHelper.GetAttriAtRowColEx(XY: TPoint; out Token: string; out TokenType, Start: Integer; out Attri: TSynAttri): Boolean;
+var
+  A: TSynAttriOut;
+begin
+  Result := GetHighlighterAttriAtRowColEx(XY, Token, TokenType, Start, A);
+  Attri := TSynAttri(A);
+end;
+
+function SynAttr(Highlighter: TSynCustomHighlighter; Index: Integer): TSynAttri;
+begin
+  Result := TSynAttri(Highlighter.Attribute[Index]);
+end;
+
+procedure TSynAttriHelper.AssignColorAndStyle(Source: TSynAttri);
 var
   bChanged: Boolean;
 begin

@@ -604,8 +604,8 @@ begin
     ')';
   SynSQLSynSQLSample.TableNames.CommaText := 'tableA,tableB';
   for i:=0 to SynSQLSynSQLSample.AttrCount - 1 do begin
-    SynSQLSynSQLSample.Attribute[i].AssignColorAndStyle(FAppColorScheme.SynSqlSyn.Attribute[i]);
-    comboSQLColElement.Items.Add(SynSQLSynSQLSample.Attribute[i].Name);
+    SynAttr(SynSQLSynSQLSample, i).AssignColorAndStyle(SynAttr(FAppColorScheme.SynSqlSyn, i));
+    comboSQLColElement.Items.Add(SynAttr(SynSQLSynSQLSample, i).Name);
   end;
   comboSQLColElement.Items.Add(_('Active line background'));
   comboSQLColElement.Items.Add(_('Brace matching color'));
@@ -814,7 +814,7 @@ end;
 procedure TfrmPreferences.SQLFontChange(Sender: TObject);
 var
   AttriIdx: Integer;
-  Attri: TSynHighlighterAttributes;
+  Attri: TSynAttri;
   Foreground, Background: TColor;
   FontStyle: Integer;
 begin
@@ -832,7 +832,7 @@ begin
     SynMemoSQLSample.LineHighlightColor.Background := Background;
     FAppColorScheme.ActiveLineBackground := Background;
   end else begin
-    Attri := SynSqlSynSQLSample.Attribute[AttriIdx];
+    Attri := SynAttr(SynSqlSynSQLSample, AttriIdx);
     Attri.Foreground := Foreground;
     Attri.Background := Background;
     if chkSQLBold.Checked then Attri.Style := Attri.Style + [fsBold]
@@ -841,7 +841,7 @@ begin
     else Attri.Style := Attri.Style - [fsItalic];
     FontStyle := Attri.IntegerStyle;
     // Write attribute settings to in-memory color scheme
-    Attri := FAppColorScheme.SynSqlSyn.Attribute[AttriIdx];
+    Attri := SynAttr(FAppColorScheme.SynSqlSyn, AttriIdx);
     Attri.Foreground := Foreground;
     Attri.Background := Background;
     Attri.IntegerStyle := FontStyle;
@@ -960,8 +960,8 @@ begin
   // Color preset selected
   ColorScheme := AppColorSchemes[comboEditorColorsPreset.ItemIndex];
   for j:=0 to SynSQLSynSQLSample.AttrCount - 1 do begin
-    SynSQLSynSQLSample.Attribute[j].AssignColorAndStyle(ColorScheme.SynSqlSyn.Attribute[j]);
-    FAppColorScheme.SynSqlSyn.Attribute[j].AssignColorAndStyle(ColorScheme.SynSqlSyn.Attribute[j]);
+    SynAttr(SynSQLSynSQLSample, j).AssignColorAndStyle(SynAttr(ColorScheme.SynSqlSyn, j));
+    SynAttr(FAppColorScheme.SynSqlSyn, j).AssignColorAndStyle(SynAttr(ColorScheme.SynSqlSyn, j));
   end;
   SynMemoSQLSample.LineHighlightColor.Background := ColorScheme.ActiveLineBackground;
   SynMemoSQLSample.BracketMatchColor.Foreground := ColorScheme.MatchingBraceForeground;
@@ -1024,7 +1024,7 @@ end;
 procedure TfrmPreferences.comboSQLColElementChange(Sender: TObject);
 var
   AttriIdx: Integer;
-  Attri: TSynHighlighterAttributes;
+  Attri: TSynAttri;
   Foreground, Background: TColor;
 begin
   AttriIdx := comboSQLColElement.ItemIndex;
@@ -1039,7 +1039,7 @@ begin
     chkSQLBold.Enabled := False;
     chkSQLItalic.Enabled := False;
   end else begin
-    Attri := SynSqlSynSQLSample.Attribute[AttriIdx];
+    Attri := SynAttr(SynSqlSynSQLSample, AttriIdx);
     Foreground := Attri.Foreground;
     Background := Attri.Background;
     chkSQLBold.Enabled := True;
@@ -1069,12 +1069,12 @@ end;
 procedure TfrmPreferences.SynMemoSQLSampleClick(Sender: TObject);
 var
   Token: String;
-  Attri: TSynHighlighterAttributes;
+  Attri: TSynAttri;
   AttriIdx: Integer;
   sm: TSynEdit;
 begin
   sm := Sender as TSynEdit;
-  sm.GetHighlighterAttriAtRowCol(sm.CaretXY, Token, Attri);
+  sm.GetAttriAtRowCol(sm.CaretXY, Token, Attri);
   if Attri = nil then
     Exit;
   AttriIdx := ComboSQLColElement.Items.IndexOf(Attri.Name);

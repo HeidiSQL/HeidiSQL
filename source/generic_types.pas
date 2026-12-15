@@ -5,7 +5,7 @@ unit generic_types;
 interface
 
 uses fpjson, jsonparser, SysUtils, RegExpr, SynEditHighlighter, SynHighlighterSQL,
-  Classes, Generics.Collections, Graphics, dbstructures;
+  Classes, Generics.Collections, Graphics, dbstructures, lazaruscompat;
 
 type
   TThreeStateBoolean = (nbUnset, nbFalse, nbTrue);
@@ -170,12 +170,12 @@ end;
 procedure TAppColorScheme.LoadFromSettings;
 var
   i: Integer;
-  Attri: TSynHighlighterAttributes;
+  Attri: TSynAttri;
   dtc: TDBDatatypeCategoryIndex;
 begin
   Name := _('Current custom settings');
   for i:=0 to SynSqlSyn.AttrCount - 1 do begin
-    Attri := SynSqlSyn.Attribute[i];
+    Attri := SynAttr(SynSqlSyn, i);
     Attri.Foreground := AppSettings.ReadInt(asHighlighterForeground, Attri.Name, Attri.Foreground);
     Attri.Background := AppSettings.ReadInt(asHighlighterBackground, Attri.Name, Attri.Background);
     // IntegerStyle gathers all font styles (bold, italic, ...) in one number
@@ -217,11 +217,11 @@ end;
 procedure TAppColorScheme.Apply;
 var
   i: Integer;
-  Attri: TSynHighlighterAttributes;
+  Attri: TSynAttri;
 begin
   // Highlighter colors
   for i:=0 to SynSqlSyn.AttrCount - 1 do begin
-    Attri := SynSqlSyn.Attribute[i];
+    Attri := SynAttr(SynSqlSyn, i);
     AppSettings.WriteInt(asHighlighterForeground, Attri.Foreground, Attri.Name);
     AppSettings.WriteInt(asHighlighterBackground, Attri.Background, Attri.Name);
     AppSettings.WriteInt(asHighlighterStyle, Attri.IntegerStyle, Attri.Name);

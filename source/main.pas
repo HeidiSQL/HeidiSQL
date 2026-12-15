@@ -7654,7 +7654,7 @@ var
   Editor: TSynEdit;
   Token: String;
   CaretStart, CaretTokenTypeInt: Integer;
-  Attri: TSynHighlighterAttributes;
+  Attri: TSynAttri;
   LineIdx, ColIdx, StartCol, EndCol: Integer;
   TableIndex: Integer;
   LineText, Word, Replacement: string;
@@ -7664,7 +7664,7 @@ begin
   Editor := Sender as TSynEdit;
 
   if (Command = ecChar) and (AChar = '.') and AppSettings.ReadBool(asCompletionProposal) then begin
-    Editor.GetHighlighterAttriAtRowColEx(Editor.CaretXY, Token, CaretTokenTypeInt, CaretStart, Attri);
+    Editor.GetAttriAtRowColEx(Editor.CaretXY, Token, CaretTokenTypeInt, CaretStart, Attri);
     if not (SynHighlighterSQL.TtkTokenKind(CaretTokenTypeInt) in [SynHighlighterSQL.tkString, SynHighlighterSQL.tkComment])
     then begin
       SynCompletionProposal.Editor := Editor;
@@ -7711,7 +7711,7 @@ begin
   // Query highlighter at the start of this word
   StartPt := Point(StartCol, LineIdx);
 
-  Editor.GetHighlighterAttriAtRowCol(StartPt, Token, Attri);
+  Editor.GetAttriAtRowCol(StartPt, Token, Attri);
 
   if (Attri = SynSQLSynUsed.KeyAttri) or
      (Attri = SynSQLSynUsed.DataTypeAttri) or
@@ -7866,7 +7866,7 @@ procedure TMainForm.SynMemoQueryShowHint(Sender: TObject; HintInfo: PHintInfo);
 var
   Edit: TSynEdit;
   Token: String;
-  Attri: TSynHighlighterAttributes;
+  Attri: TSynAttri;
   TokenType, TokenStart: Integer;
   RowColPos: TPoint;
   SQLFunc: TSQLFunction;
@@ -7883,7 +7883,7 @@ begin
   // Activate hint for SQL function in query editors
   Edit := Sender as TSynEdit;
   RowColPos := Edit.PixelsToRowColumn(HintInfo.CursorPos);
-  if not Edit.GetHighlighterAttriAtRowColEx(RowColPos, Token, TokenType, TokenStart, Attri) then
+  if not Edit.GetAttriAtRowColEx(RowColPos, Token, TokenType, TokenStart, Attri) then
     Exit;
 
   LogSQL('TokenType:'+TokenType.ToString+' Token:"'+Token+'"', lcDebug);
@@ -14106,7 +14106,7 @@ var
   Editors: TComponentList;
   BaseEditor: TSynEdit;
   KeyStroke: TSynEditKeyStroke;
-  Attri: TSynHighlighterAttributes;
+  Attri: TSynAttri;
   Shortcut1, Shortcut2: TShortcut;
 begin
   // Setup all known TSynEdit's
@@ -14171,11 +14171,11 @@ begin
   Editors.Free;
   // Highlighting
   for i:=0 to SynSQLSynUsed.AttrCount - 1 do begin
-    Attri := SynSQLSynUsed.Attribute[i];
-    Attri.Foreground := AppColorSchemes.First.SynSqlSyn.Attribute[i].Foreground;
-    Attri.Background := AppColorSchemes.First.SynSqlSyn.Attribute[i].Background;
+    Attri := SynAttr(SynSQLSynUsed, i);
+    Attri.Foreground := SynAttr(AppColorSchemes.First.SynSqlSyn, i).Foreground;
+    Attri.Background := SynAttr(AppColorSchemes.First.SynSqlSyn, i).Background;
     // IntegerStyle gathers all font styles (bold, italic, ...) in one number
-    Attri.IntegerStyle := AppColorSchemes.First.SynSqlSyn.Attribute[i].IntegerStyle;
+    Attri.IntegerStyle := SynAttr(AppColorSchemes.First.SynSqlSyn, i).IntegerStyle;
   end;
 end;
 
