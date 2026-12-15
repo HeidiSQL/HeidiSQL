@@ -10417,8 +10417,17 @@ begin
       RefreshHelperNode(TQueryTab.HelperNodeHistory);
       RefreshHelperNode(TQueryTab.HelperNodeProfile);
       case FActiveDbObj.Connection.Parameters.NetTypeGroup of
-        ngMySQL:
+        ngMySQL: begin
+          {$IF LCL_FULLVERSION < 5000000}
           SynSQLSynUsed.SQLDialect := sqlMySQL;
+          {$ELSE}
+          case FActiveDbObj.Connection.ServerVersionInt of
+            0..49000: SynSQLSynUsed.SQLDialect := sqlMySQL;
+            50000..79000: SynSQLSynUsed.SQLDialect := sqlMySQL5;
+            else SynSQLSynUsed.SQLDialect := sqlMySQL8;
+          end;
+          {$ENDIF}
+        end;
         ngMSSQL:
           SynSQLSynUsed.SQLDialect := sqlMSSQL2K;
         ngPgSQL:
@@ -10447,8 +10456,12 @@ begin
         else
           SynSQLSynUsed.SQLDialect := sqlOracle;
         SynSQLSynUsed.SQLDialect := HighlighterDialect;
-        for FuncName in FActiveDbObj.Connection.SQLFunctions.Names do
-          SynSQLSynUsed.AddKeyword(FuncName, SynHighlighterSQL.tkFunction);
+        for FuncName in FActiveDbObj.Connection.SQLFunctions.Names do begin
+          // AddKeyword raises an exception on duplicates. IsKeyword does not cover table names.
+          if not SynSQLSynUsed.IsKeyword(FuncName)
+            and (SynSQLSynUsed.TableNames.IndexOf(FuncName) = -1) then
+            SynSQLSynUsed.AddKeyword(FuncName, SynHighlighterSQL.tkFunction);
+        end;
       finally
         SynSQLSynUsed.EndUpdate;
       end;
