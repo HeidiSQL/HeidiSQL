@@ -504,6 +504,7 @@ implementation
 
 uses main, grideditlinks
 {$IFDEF UNIX}, BaseUnix{$ENDIF}
+{$IFDEF WINDOWS}, openssl{$ENDIF}
 {$if defined(LINUX) and (defined(LCLQt5) or defined(LCLQt6))}
   , platformtheme
 {$endif};
@@ -5376,6 +5377,12 @@ initialization
 NumberChars := ['0'..'9', FormatSettings.DecimalSeparator, FormatSettings.ThousandSeparator];
 
 LibHandleUser32 := LoadLibrary('User32.dll');
+
+{$IFDEF WINDOWS}
+// FPC 3.2's openssl unit only knows OpenSSL 1.x names on Windows. Use the shipped OpenSSL 3 for HTTPS.
+DLLSSLName := 'libssl-3-x64.dll';
+DLLUtilName := 'libcrypto-3-x64.dll';
+{$ENDIF}
 
 UTF8NoBOMEncoding := TUTF8NoBOMEncoding.Create;
 

@@ -92,6 +92,12 @@ Source: "extra\ini\functions-*.ini"; DestDir: "{app}"; Flags: ignoreversion
 ; Translation files
 Source: "extra\locale\*.mo"; DestDir: "{app}\locale"; Flags: ignoreversion
 
+[InstallDelete]
+; Outdated OpenSSL libraries from older installations, see issue #2681
+Type: files; Name: "{app}\libeay32.dll"
+Type: files; Name: "{app}\ssleay32.dll"
+Type: files; Name: "{app}\libcrypto-1_1-x64.dll"
+Type: files; Name: "{app}\libssl-1_1-x64.dll"
 
 [Icons]
 Name: "{group}\{#ProgName}"; Filename: "{app}\{#ProgExeName}"
