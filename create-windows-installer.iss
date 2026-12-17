@@ -98,6 +98,12 @@ Type: files; Name: "{app}\libeay32.dll"
 Type: files; Name: "{app}\ssleay32.dll"
 Type: files; Name: "{app}\libcrypto-1_1-x64.dll"
 Type: files; Name: "{app}\libssl-1_1-x64.dll"
+; Obsolete MariaDB plugins: npipe is built into libmariadb, the others are server plugins or no plugin at all
+Type: files; Name: "{app}\plugins\pvio_npipe.dll"
+Type: files; Name: "{app}\plugins\auth_ed25519.dll"
+Type: files; Name: "{app}\plugins\auth_gssapi.dll"
+Type: files; Name: "{app}\plugins\auth_named_pipe.dll"
+Type: files; Name: "{app}\plugins\authentication_windows_client.dll"
 
 [Icons]
 Name: "{group}\{#ProgName}"; Filename: "{app}\{#ProgExeName}"
