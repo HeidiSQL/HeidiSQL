@@ -442,7 +442,7 @@ begin
   btn.Top := txt.Top + txt.Height + 10;
   btn.Width := WizardForm.Width div 2;
   btn.Height := WizardForm.CancelButton.Height + 10;
-  btn.Caption := CustomMessage('DonateButton');
+  btn.Caption := #$2665 + ' ' + CustomMessage('DonateButton');
   btn.OnClick := @DonateClick;
 end;
 
