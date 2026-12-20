@@ -73,7 +73,7 @@ PrivilegesRequiredOverridesAllowed=commandline dialog
 ;SignTool=signtool $f
 
 [Tasks]
-Name: "desktopicon"; Description: "Create a &desktop icon"; GroupDescription: "Local options:"; MinVersion: 4,4
+Name: "desktopicon"; Description: "Create a &desktop icon"; GroupDescription: "Local options:"; Flags: unchecked
 Name: "associatesqlfiles"; Description: "Associate .&SQL files with {#ProgName}"; GroupDescription: "Local options:";
 Name: "cleanup_libraries"; Description: "Remove files no longer supported from previous installations"; GroupDescription: "Local options:";
 
@@ -131,13 +131,20 @@ Type: files; Name: "{app}\function.txt"; Tasks: cleanup_libraries
 Name: "{group}\{#ProgName}"; Filename: "{app}\{#ProgExeName}"
 Name: "{group}\Website"; Filename: "{#Website}"
 Name: "{group}\General help"; Filename: "{#Website}help.php?place=startmenu"
-Name: "{autodesktop}\{#ProgName}"; Filename: "{app}\{#ProgExeName}"; MinVersion: 4,4; Tasks: desktopicon
+Name: "{autodesktop}\{#ProgName}"; Filename: "{app}\{#ProgExeName}"; Tasks: desktopicon
 
 [Registry]
-Root: HKCR; Subkey: ".sql"; ValueType: string; ValueName: ""; ValueData: "SQLScriptFile"; Flags: noerror uninsdeletevalue; Tasks: associatesqlfiles
-Root: HKCR; Subkey: "SQLScriptFile"; ValueType: string; ValueName: ""; ValueData: "SQL-Script"; Flags: noerror uninsdeletekey; Tasks: associatesqlfiles
-Root: HKCR; Subkey: "SQLScriptFile\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#ProgExeName},0"; Flags: noerror; Tasks: associatesqlfiles
-Root: HKCR; Subkey: "SQLScriptFile\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#ProgExeName}"" ""%1"""; Flags: noerror; Tasks: associatesqlfiles
+; Remove the generic "SQLScriptFile" ProgID from older installations, and the
+; .sql default pointing to it
+Root: HKA; Subkey: "Software\Classes\SQLScriptFile"; Flags: noerror deletekey
+Root: HKA; Subkey: "Software\Classes\.sql"; ValueType: none; ValueName: ""; Flags: noerror deletevalue; Check: SqlDefaultIsOld
+; Own ProgID, listed in "Open with" without taking .sql away from other programs.
+; Set as .sql default only if no other program has claimed it.
+Root: HKA; Subkey: "Software\Classes\{#ProgName}.SQLFile"; ValueType: string; ValueName: ""; ValueData: "SQL script"; Flags: noerror uninsdeletekey; Tasks: associatesqlfiles
+Root: HKA; Subkey: "Software\Classes\{#ProgName}.SQLFile\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#ProgExeName},0"; Flags: noerror; Tasks: associatesqlfiles
+Root: HKA; Subkey: "Software\Classes\{#ProgName}.SQLFile\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#ProgExeName}"" ""%1"""; Flags: noerror; Tasks: associatesqlfiles
+Root: HKA; Subkey: "Software\Classes\.sql\OpenWithProgids"; ValueType: string; ValueName: "{#ProgName}.SQLFile"; ValueData: ""; Flags: noerror uninsdeletevalue; Tasks: associatesqlfiles
+Root: HKA; Subkey: "Software\Classes\.sql"; ValueType: string; ValueName: ""; ValueData: "{#ProgName}.SQLFile"; Flags: noerror uninsdeletevalue; Tasks: associatesqlfiles; Check: SqlDefaultIsFree
 
 [Run]
 Filename: "{app}\{#ProgExeName}"; Description: "Launch {#ProgName}"; Flags: nowait postinstall skipifsilent
@@ -146,6 +153,22 @@ Filename: "{app}\{#ProgExeName}"; Description: "Launch {#ProgName}"; Flags: nowa
 var
   txt: TNewStaticText;
   btn: TButton;
+
+function SqlDefault: String;
+begin
+  Result := '';
+  RegQueryStringValue(HKA, 'Software\Classes\.sql', '', Result);
+end;
+
+function SqlDefaultIsOld: Boolean;
+begin
+  Result := SqlDefault = 'SQLScriptFile';
+end;
+
+function SqlDefaultIsFree: Boolean;
+begin
+  Result := (SqlDefault = '') or (SqlDefault = '{#ProgName}.SQLFile');
+end;
 
 procedure DonateClick(Sender: TObject);
 var
