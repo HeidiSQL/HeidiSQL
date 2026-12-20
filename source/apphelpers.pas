@@ -504,7 +504,7 @@ implementation
 
 uses main, grideditlinks
 {$IFDEF UNIX}, BaseUnix{$ENDIF}
-{$IFDEF WINDOWS}, openssl{$ENDIF}
+{$IFDEF WINDOWS}, openssl, WinDirs{$ENDIF}
 {$if defined(LINUX) and (defined(LCLQt5) or defined(LCLQt6))}
   , platformtheme
 {$endif};
@@ -5084,6 +5084,14 @@ begin
   // Import all files stored by a previous version in the user profile
   // directory into this version's user directory. Existing files are left alone.
   Result := False;
+  // Snippets were stored in Documents\HeidiSQL\Snippets by default. A custom
+  // directory came with the registry import, so the cache may be outdated.
+  FSettings[asCustomSnippetsDirectory].Synced := False;
+  if ReadString(asCustomSnippetsDirectory).IsEmpty then begin
+    SourceDir := IncludeTrailingPathDelimiter(GetWindowsSpecialDir(CSIDL_PERSONAL, False)) + APPNAME + PathDelim + 'Snippets' + PathDelim;
+    if DirectoryExists(SourceDir) then
+      CopyWinUserAppDataFiles(SourceDir, DirnameSnippets, 'Snippets' + PathDelim);
+  end;
   SourceDir := WinUserAppDataDir;
   if not DirectoryExists(SourceDir) then
     Exit;
