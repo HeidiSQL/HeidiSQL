@@ -8320,7 +8320,7 @@ begin
     case Tree.GetNodeLevel(Tree.FocusedNode) of
       1:
         case Tree.FocusedNode.Parent.Index of
-          TQueryTab.HelperNodeSnippets:
+          TQueryTab.HelperNodeSnippets: if FSnippetFilenames.Count > 0 then
             Text := ReadTextFile(AppSettings.DirnameSnippets + Tree.Text[Tree.FocusedNode, 0] + FILEEXT_SNIPPET, nil);
           TQueryTab.HelperNodeHistory:
             Text := '';
@@ -14815,6 +14815,10 @@ begin
     then begin
     TargetCanvas.Font.Color := AppColorSchemes.First.GridTextColors[SelectedTableColumns[Node.Index].DataType.Category];
   end;
+  if (Sender.GetNodeLevel(Node)=1)
+    and (Node.Parent.Index=TQueryTab.HelperNodeSnippets)
+    and (FSnippetFilenames.Count = 0) then
+    TargetCanvas.Font.Color := GetThemeColor(clGrayText);
   if (Sender.GetNodeLevel(Node)=2)
     and (Node.Parent.Parent.Index=TQueryTab.HelperNodeHistory)
     and (ActiveConnection <> nil) then begin
@@ -14938,7 +14942,7 @@ begin
          TQueryTab.HelperNodeColumns: ImageIndex := ICONINDEX_FIELD;
          TQueryTab.HelperNodeFunctions: ImageIndex := 13;
          TQueryTab.HelperNodeKeywords: ImageIndex := 25;
-         TQueryTab.HelperNodeSnippets: ImageIndex := 68;
+         TQueryTab.HelperNodeSnippets: if FSnippetFilenames.Count > 0 then ImageIndex := 68;
          TQueryTab.HelperNodeHistory: ImageIndex := 80;
          TQueryTab.HelperNodeProfile: ImageIndex := 145;
          TQueryTab.HelperNodeBinding: ImageIndex := ICONINDEX_FIELD;
@@ -14999,7 +15003,10 @@ begin
                  CellText := Conn.SQLFunctions[Node.Index].Name;
              end;
              TQueryTab.HelperNodeKeywords: CellText := MySQLKeywords[Node.Index];
-             TQueryTab.HelperNodeSnippets: CellText := IfThen(Node.Index < Cardinal(FSnippetFilenames.Count), FSnippetFilenames[Node.Index], '');
+             TQueryTab.HelperNodeSnippets: if FSnippetFilenames.Count = 0 then
+                 CellText := _('None yet, use "Save as snippet"')
+               else
+                 CellText := IfThen(Node.Index < Cardinal(FSnippetFilenames.Count), FSnippetFilenames[Node.Index], '');
              TQueryTab.HelperNodeHistory: begin
                CellText := Tab.HistoryDays[Node.Index];
                if CellText = DateToStr(Today) then
@@ -15141,7 +15148,8 @@ begin
          end;
          TQueryTab.HelperNodeFunctions: ChildCount := ActiveConnection.SQLFunctions.Count;
          TQueryTab.HelperNodeKeywords: ChildCount := MySQLKeywords.Count;
-         TQueryTab.HelperNodeSnippets: ChildCount := FSnippetFilenames.Count;
+         // One grayed hint node when there are no snippets yet
+         TQueryTab.HelperNodeSnippets: ChildCount := Max(FSnippetFilenames.Count, 1);
          TQueryTab.HelperNodeHistory: begin
            AppSettings.ResetPath;
            if AppSettings.ReadBool(asQueryHistoryEnabled) and (Conn <> nil) then begin
@@ -15291,7 +15299,7 @@ begin
         menuHelp.Enabled := True;
         menuInsertAtCursor.Enabled := True;
       end;
-      TQueryTab.HelperNodeSnippets: begin
+      TQueryTab.HelperNodeSnippets: if FSnippetFilenames.Count > 0 then begin
         menuRenameSnippet.Enabled := True;
         menuDeleteSnippet.Enabled := True;
         menuInsertAtCursor.Enabled := True;

@@ -7,7 +7,6 @@
 #define WebSite "https://www." + ProgNameLower + ".com/"
 #define OutDir ".\out\"
 #define ResourceDir ".\res\"
-#define SnippetsDir "{autodocs}\" + ProgName + "\Snippets"
 ; Some effort to get the major.minor program version: "11.23"
 #define ProgVerMajor
 #define ProgVerMinor
@@ -75,7 +74,6 @@ PrivilegesRequiredOverridesAllowed=commandline dialog
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop icon"; GroupDescription: "Local options:"; MinVersion: 4,4
-Name: "install_snippets"; Description: "Create example SQL snippet files in {#SnippetsDir}"; GroupDescription: "Local options:"; Flags: unchecked
 Name: "associatesqlfiles"; Description: "Associate .&SQL files with {#ProgName}"; GroupDescription: "Local options:";
 
 [Files]
@@ -84,7 +82,6 @@ Source: "license.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "LICENSE-openssl"; DestDir: "{app}"; Flags: ignoreversion
 Source: "extra\dll\plugins\*.dll"; DestDir: "{app}\plugins"; Flags: ignoreversion
-Source: "extra\Snippets\*.sql"; DestDir: "{#SnippetsDir}"; Tasks: install_snippets
 ; Just everything from the dll folder, including plink and some others
 Source: "extra\dll\*.*"; DestDir: "{app}"; Flags: ignoreversion
 ; SQL function definitions
