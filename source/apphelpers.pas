@@ -469,7 +469,7 @@ type
   function IsPortFree(APort: Word; const AIP: string = '127.0.0.1'): Boolean;
   function GetThemeColor(Color: TColor): TColor;
   function ThemeIsDark: Boolean;
-  function ProcessExists(pid: Cardinal; ExeNamePattern: String; ExcludePid: Cardinal=0): Boolean;
+  function ProcessExists(pid: Cardinal; ExeName: String; ExcludePid: Cardinal=0): Boolean;
   function PopupComponent(Sender: TObject): TComponent;
   procedure FindComponentInstances(BaseForm: TComponent; ClassType: TClass; var List: TComponentList);
   function GetOS: String;
@@ -3141,7 +3141,20 @@ function ProcessIdToSessionId(dwProcessId: DWORD; var pSessionId: DWORD): BOOL; 
 {$ENDIF}
 
 
-function ProcessExists(pid: Cardinal; ExeNamePattern: String; ExcludePid: Cardinal=0): Boolean;
+function ExeNameMatches(FilePath, ExeName: String): Boolean;
+begin
+  // Compare the executable's file name without path and extension, so
+  // e.g. "HeidiSQL_13.0_Setup.tmp" from the installer does not match
+  // "heidisql". Linux appends " (deleted)" to the link target when the
+  // executable was replaced after starting, e.g. by a package update.
+  FilePath := ExtractFileName(FilePath);
+  if FilePath.EndsWith(' (deleted)') then
+    SetLength(FilePath, Length(FilePath) - Length(' (deleted)'));
+  Result := ExeName.IsEmpty or SameText(ChangeFileExt(FilePath, ''), ExeName);
+end;
+
+
+function ProcessExists(pid: Cardinal; ExeName: String; ExcludePid: Cardinal=0): Boolean;
 {$IFDEF WINDOWS}
 var
   Proc: TProcessEntry32;
@@ -3158,7 +3171,7 @@ var
 
 begin
   // Walk through all processes with the help of a snapshot.
-  // A pid of 0 means "any pid", an empty ExeNamePattern matches any process.
+  // A pid of 0 means "any pid", an empty ExeName matches any process.
   // Only processes in the current session are taken into account. The
   // snapshot also lists processes of other users, e.g. on a terminal server
   // or with fast user switching, which have their own settings and query tab
@@ -3176,7 +3189,7 @@ begin
       while ContinueLoop do begin
         if (Proc.th32ProcessID <> ExcludePid)
           and ((pid = 0) or (Proc.th32ProcessID = pid))
-          and (ExeNamePattern.IsEmpty or ContainsText(Proc.szExeFile, ExeNamePattern))
+          and (ExeNameMatches(Proc.szExeFile, ExeName))
           and IsOwnSession(Proc.th32ProcessID) then begin
           Result := True;
           Break;
@@ -3202,7 +3215,7 @@ begin
   // for the /usr/bin/heidisql wrapper, which would then be mistaken for a
   // running instance. The link target gets a " (deleted)" suffix when the
   // executable was replaced after starting, e.g. by a package update.
-  // A pid of 0 means "any pid", an empty ExeNamePattern matches any process.
+  // A pid of 0 means "any pid", an empty ExeName matches any process.
   // Only processes of the current user are taken into account. /proc also
   // lists processes of other users and of containers (e.g. LXD, Docker),
   // which have their own settings and query tab backups, and must neither
@@ -3219,7 +3232,7 @@ begin
             and (ProcStat.st_uid = OwnUid) then begin
             // Empty if the process vanished in the meantime, or is a kernel thread
             ProcName := ExtractFileName(fpReadLink('/proc/' + SR.Name + '/exe'));
-            if ExeNamePattern.IsEmpty or ContainsText(ProcName, ExeNamePattern) then begin
+            if ExeNameMatches(ProcName, ExeName) then begin
               Result := True;
               Break;
             end;
@@ -3251,7 +3264,7 @@ var
 
 begin
   // Other Unix platforms without a /proc filesystem, e.g. macOS: use "ps".
-  // A pid of 0 means "any pid", an empty ExeNamePattern matches any process.
+  // A pid of 0 means "any pid", an empty ExeName matches any process.
   // Only processes of the current user are taken into account. ps also lists
   // processes of other users, e.g. with fast user switching, which have their
   // own settings and query tab backups, and must neither trigger the second
@@ -3270,7 +3283,7 @@ begin
         and (PidNumber <> ExcludePid) and ((pid = 0) or (PidNumber = pid)) then begin
         // The executable path may contain spaces, so take the whole rest
         ProcName := Trim(Rest);
-        if ExeNamePattern.IsEmpty or ContainsText(ProcName, ExeNamePattern) then begin
+        if ExeNameMatches(ProcName, ExeName) then begin
           Result := True;
           Break;
         end;
@@ -3285,7 +3298,7 @@ end;
 function CheckForSecondInstance: Boolean;
 begin
   // Simple approach to detect a running first instance: check if any other
-  // process has a similar name as our own executable. The second instance
+  // process has the same executable name as ours. The second instance
   // just quits, after informing the user, see InformAboutSecondInstance().
   Result := ProcessExists(0, GetApplicationName, GetProcessId);
 end;
