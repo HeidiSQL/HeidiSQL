@@ -1153,9 +1153,10 @@ begin
 
   // Separate ALTER TABLE .. ALTER INDEX query for visible/invisible indexes features, which gets otherwise
   // ignored in MySQL and MariaDB when done by a drop + add combined query. See issue #1388
+  // Primary keys are always visible, and even setting them to visible throws an error. See issue #2689
   if Conn.SqlProvider.Has(qIndexInvisible) then begin
     for i:=0 to FKeys.Count-1 do begin
-      if FKeys[i].Modified then begin
+      if FKeys[i].Modified and (not FKeys[i].IsPrimary) then begin
         Specs.Add('ALTER INDEX ' + Conn.QuoteIdent(FKeys[i].Name) + ' ' +
           IfThen(
             FKeys[i].Visible,
@@ -2678,13 +2679,14 @@ begin
   VT := Sender as TLazVirtualStringTree;
   Allowed := False;
   if VT.GetNodeLevel(Node) = 0 then begin
-    // Disallow renaming primary key, and direction/collation of key node level
+    // Disallow renaming primary key and changing its visibility, and direction/collation of key node level
     case Column of
       IndexColNumName: Allowed := (VT.Text[Node, 1] <> TTableKey.PRIMARY);
       IndexColNumType: Allowed := True;
       IndexColNumAlgorithm: Allowed := True;
       IndexColNumComment: Allowed := True;
-      IndexColNumVisibility: Allowed := DBObject.Connection.SqlProvider.Has(qIndexInvisible);
+      IndexColNumVisibility: Allowed := DBObject.Connection.SqlProvider.Has(qIndexInvisible)
+        and (VT.Text[Node, 1] <> TTableKey.PRIMARY);
     end;
   end
   else case Column of
