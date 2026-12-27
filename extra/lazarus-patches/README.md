@@ -72,7 +72,9 @@ its window still has the old size. VT handled the `LM_SIZE` simulated by
 the horizontal one, Windows reported the old size back, which reset the LCL
 bounds, and `WMSize` started over. 0013 ignores the simulated messages (no
 `Size_SourceIsInterface` flag), the widgetset sends another one after the real
-resize. Not reported upstream yet, `main` has the same code (2026-12-27).
+resize. Reported with this patch as
+https://gitlab.com/freepascal.org/lazarus/lazarus/-/work_items/42856, `main` is
+affected, too (2026-12-27). Drop 0013 once a release contains a fix.
 
 ## Upstream fix without local patch: VT node heights on DPI change
 
