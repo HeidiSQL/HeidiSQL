@@ -111,7 +111,7 @@ jobs:
               patch -d "$LAZARUS_DIR" -p1 < "$p"
             done
 
-        - name: Install Lazarus 5.0 (Ubuntu)
+        - name: Install and patch Lazarus 5.0 (Ubuntu)
           if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
           uses: ./.github/actions/setup-lazarus-linux
           with:
@@ -277,7 +277,7 @@ jobs:
             name: linux-x64-qt5
             path: out/qt5/heidisql
 
-        - name: Install Qt6 + libqt6pas and patch Lazarus 5.0 (Ubuntu)
+        - name: Install Qt6 + libqt6pas (Ubuntu)
           if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
           uses: ./.github/actions/setup-qt6-linux
 
@@ -427,12 +427,12 @@ jobs:
           with:
             fetch-depth: 0
 
-        - name: Install Lazarus 5.0 (ARM64)
+        - name: Install and patch Lazarus 5.0 (ARM64)
           uses: ./.github/actions/setup-lazarus-linux
           with:
             arch: arm64
 
-        - name: Install Qt6 + libqt6pas and patch Lazarus 5.0 (ARM64)
+        - name: Install Qt6 + libqt6pas (ARM64)
           uses: ./.github/actions/setup-qt6-linux
 
         - name: Build HeidiSQL (Linux ARM64 QT6)

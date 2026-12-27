@@ -1,5 +1,5 @@
 name: Setup Lazarus 5.0 (Linux)
-description: Downloads the Lazarus 5.0 / FPC deb packages from Sourceforge (served by actions/cache) and installs them.
+description: Downloads the Lazarus 5.0 / FPC deb packages from Sourceforge (served by actions/cache), installs them and applies the patches from extra/lazarus-patches.
 inputs:
   arch:
     description: 'Debian package architecture: amd64 or arm64'
@@ -29,3 +29,13 @@ runs:
           fi
         done
         sudo apt-get install -y "$INSTALLER_CACHE"/fpc-laz_*.deb "$INSTALLER_CACHE"/fpc-src_*.deb "$INSTALLER_CACHE"/lazarus-project_*.deb
+
+    - name: Patch Lazarus 5.0
+      shell: bash
+      run: |
+        LAZARUS_DIR="/usr/share/lazarus/5.0.0"
+        test -f "$LAZARUS_DIR/lcl/include/lclintf.inc"
+        for p in "$GITHUB_WORKSPACE"/extra/lazarus-patches/5.0/*.patch; do
+          sudo patch -d "$LAZARUS_DIR" -p1 --dry-run < "$p"
+          sudo patch -d "$LAZARUS_DIR" -p1 < "$p"
+        done
