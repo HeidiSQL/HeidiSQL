@@ -1,0 +1,29 @@
+diff --git a/components/virtualtreeview/laz.virtualtrees.pas b/components/virtualtreeview/laz.virtualtrees.pas
+index 51372a50..289883d8 100644
+--- a/components/virtualtreeview/laz.virtualtrees.pas
++++ b/components/virtualtreeview/laz.virtualtrees.pas
+@@ -10811,7 +10811,12 @@ begin
+   case Message.Msg of
+     LM_SIZE:
+       begin
+-        if not (tsWindowCreating in FOwner.FStates) then
++        // Ignore size messages simulated by the LCL (TWinControl.SendMoveSizeMessages):
++        // the widget still has its old size, so updating the scrollbars here lets it
++        // report that old size back, ending in an endless recursion on DPI changes.
++        // The widgetset sends another message when it has really resized.
++        if (TLMSize(Message).SizeType and Size_SourceIsInterface <> 0)
++          and not (tsWindowCreating in FOwner.FStates) then
+           if (hoAutoResize in FOptions) and not (hsAutoSizing in FStates) then
+           begin
+             FColumns.AdjustAutoSize(InvalidColumn);
+@@ -18017,7 +18022,9 @@ begin
+   // when changing a scrollbar. Usually this is no problem since with the second level recursion no change of the
+   // window size happens (the same values for the scrollbars are set, which shouldn't cause a window size change).
+   // Appearently, this applies not to all systems, however.
+-  if HandleAllocated and ([tsSizing, tsWindowCreating] * FStates = []) and (ClientHeight > 0) then
++  // Size messages simulated by the LCL are ignored, see TVTHeader.HandleMessage.
++  if (Message.SizeType and Size_SourceIsInterface <> 0) and
++    HandleAllocated and ([tsSizing, tsWindowCreating] * FStates = []) and (ClientHeight > 0) then
+   try
+     DoStateChange([tsSizing]);
+     // This call will invalidate the entire non-client area which needs recalculation on resize.

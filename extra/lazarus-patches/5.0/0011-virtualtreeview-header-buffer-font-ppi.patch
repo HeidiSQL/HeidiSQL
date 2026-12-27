@@ -1,0 +1,16 @@
+diff --git a/components/virtualtreeview/laz.virtualtrees.pas b/components/virtualtreeview/laz.virtualtrees.pas
+index 69a4adba..3fbc3aef 100644
+--- a/components/virtualtreeview/laz.virtualtrees.pas
++++ b/components/virtualtreeview/laz.virtualtrees.pas
+@@ -9266,6 +9266,11 @@ begin
+     LCLIntf.SetCanvasScaleFactor(FHeaderBitmap.Canvas.Handle, sc);
+   end;
+ 
++  // Keep the buffer canvas font at the header font PPI so TFont.Assign copies
++  // the pixel height instead of converting via Size (multi-monitor high DPI),
++  // and image resolution lookups see the right PPI.
++  FHeaderBitmap.Canvas.Font.PixelsPerInch := FHeader.Font.PixelsPerInch;
++
+   VisibleFixedWidth := GetVisibleFixedWidth;
+ 
+   // Consider right-to-left directionality.

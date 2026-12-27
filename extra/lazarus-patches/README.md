@@ -1,7 +1,8 @@
 # Local Lazarus patches
 
 Patches against the installed Lazarus sources, one directory
-per Lazarus release (currently `4.8/`, FPC 3.2.2). FPC patches live in
+per Lazarus release: `4.8/` (FPC 3.2.2, used by CI) and `5.0/` (made against
+5.0RC2 with FPC 3.2.4, not used by CI yet). FPC patches live in
 `../fpc-patches/`. Format: git diff relative to the Lazarus root, applied in
 file-name order; check with `git -C <lazarus-dir> apply --check <patch>`
 (or `-R` to verify an applied patch). Never edit installed sources only:
@@ -11,7 +12,24 @@ After a Lazarus upgrade: verify `lazbuild --version`, create
 the new version directory, re-apply what is still needed (see the notes
 below), and do a clean heidisql build.
 
-## Patches with open upstream status (4.8)
+## Patches in 5.0 compared to 4.8 (checked with 5.0RC2, 2026-12-27)
+
+| 4.8 patch | 5.0 |
+|---|---|
+| 0000, 0001, 0002, 0003, 0005 | dropped, contained upstream |
+| 0004 | dropped, contained upstream (4d840c6866, ff108ae5b6) |
+| 0006 | still needed, unchanged |
+| 0007 | still needed, unchanged |
+| 0008 | dropped, fixed in the Qt widgetset (a06ff019a9, issue #42632): `GetScrollPos` returns the slider position while handling a scrollbar action |
+| 0009 | dropped, contained upstream (59d772891f) |
+| 0010 | dropped, `RemoveSynTextView` now frees the view after reconnecting (59d772891f) |
+| 0011 | only the header hunk, renamed to `0011-virtualtreeview-header-buffer-font-ppi` |
+| 0012 | still needed, unchanged |
+| - | new: `0013-virtualtreeview-dpi-resize-recursion`, see below |
+
+The Qt6 and Cocoa parts are compared by source only, not tested with 5.0 yet.
+
+## Patches with open upstream status
 
 ### 0011-virtualtreeview-buffer-font-ppi
 
@@ -20,9 +38,10 @@ https://gitlab.com/freepascal.org/lazarus/lazarus/-/work_items/42702) fixed
 the VirtualTree node-text buffer-PPI bug. 0011 covers the same spot (via
 `Font.PixelsPerInch`, verified equivalent) plus an extra header-bitmap hunk
 (`FHeaderBitmap.Canvas.Font.PixelsPerInch`) that is not fixed upstream.
-Keep 0011 unchanged while staying on 4.8. When upgrading to Lazarus 5.0
-(contains 4ca245a): drop the NodeBitmap hunk and check whether the header
-hunk is still needed. Background: `../hidpi.md`.
+Keep 0011 unchanged while staying on 4.8. Lazarus 5.0 contains the upstream
+fix (69711bcc13), so `5.0/` only has the header hunk. Main fixes the header in
+405b441432 (see below), drop the patch once a release contains that.
+Background: `../hidpi.md`.
 
 ### 0012-themes-drawelement-for-ppi
 
@@ -40,9 +59,20 @@ else check boxes render light in dark mode on such monitors.
 Upstream (Lazarus main, 2026-11-11): cc6e88ec30 adds
 `ThemeServices.DrawElementForPPI` from this patch (same signature), d8815d6cb0
 uses it in VT (same call as 0012) and also fixes grids.pas, TCheckboxThemed,
-TCustomCheckCombo, TCheckListBox and TChartListbox. Not in `fixes_5` as of
-2026-11-14, so 5.0 does not contain it unless backported. Keep 0012 while on
-4.8; when upgrading, drop it if the release contains both commits.
+TCustomCheckCombo, TCheckListBox and TChartListbox. Not contained in 5.0RC2.
+Keep 0012 for 4.8 and 5.0; drop it once a release contains both commits.
+
+### 0013-virtualtreeview-dpi-resize-recursion (5.0 only)
+
+Moving the window to a monitor with another DPI killed the app without a crash
+dialog (stack overflow). Since 4cca89e05f (Lazarus 5.0) `DoAutoAdjustLayout`
+also scales aligned controls, so an `alClient` tree gets new LCL bounds while
+its window still has the old size. VT handled the `LM_SIZE` simulated by
+`TWinControl.SendMoveSizeMessages` by updating its scrollbars. If that toggled
+the horizontal one, Windows reported the old size back, which reset the LCL
+bounds, and `WMSize` started over. 0013 ignores the simulated messages (no
+`Size_SourceIsInterface` flag), the widgetset sends another one after the real
+resize. Not reported upstream yet, `main` has the same code (2026-12-27).
 
 ## Upstream fix without local patch: VT node heights on DPI change
 
@@ -100,7 +130,7 @@ that guard's purpose is unanalyzed.
 When upgrading to Lazarus 5.0: re-check whether the header font still renders
 unscaled at startup on high-DPI monitors (local dpi-test program, lazy-frame
 repro via unit2). If
-still broken, create a new patch (e.g. `0013-virtualtreeview-header-parentfont`,
+still broken, create a new patch (e.g. `0014-virtualtreeview-header-parentfont`,
 header font sync incl. removing the csLoading guard) and then drop the
 `VT.Header.Font.*` lines from `TExtForm.FixTreeFontsOnDPIChange` so the
 concern lives in one place only.
