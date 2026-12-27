@@ -2,7 +2,7 @@
 
 Patches against the installed Lazarus sources, one directory
 per Lazarus release: `5.0/` (5.0RC2 with FPC 3.2.4, used by CI on all
-platforms) and `4.8/` (FPC 3.2.2, to be deleted once CI was green with 5.0).
+platforms) and `4.8/` (FPC 3.2.2, to be deleted shortly before the v13 release).
 FPC patches live in `../fpc-patches/`, they are not applied by CI: the build
 uses the patched mssql units in `../fpc-src/`. Format: git diff relative to the Lazarus root, applied in
 file-name order; check with `git -C <lazarus-dir> apply --check <patch>`
@@ -28,7 +28,8 @@ below), and do a clean heidisql build.
 | 0012 | still needed, unchanged |
 | - | new: `0013-virtualtreeview-dpi-resize-recursion`, see below |
 
-The Qt6 and Cocoa parts are compared by source only, not tested with 5.0 yet.
+Tested with the CI builds on 2026-12-27: Windows (moving between monitors with
+different DPI), macOS HiDPI, Qt6 at 150%, Qt5 and GTK2.
 
 ## Patches with open upstream status
 

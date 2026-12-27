@@ -12,11 +12,12 @@ Verified with a local test project `dpi` and an instrumented copy `dpi-test`
   (`NodeBitmap`) whose canvas font PPI = `Screen.PixelsPerInch` (primary
   monitor, 96). `Canvas.Font := Font` → `TFont.Assign` converts via `Size` when
   PPIs differ → font downconverted to 96 dpi (`H=-12`) → text renders unscaled
-  even though `Tree.Font` is correct. Exists in Lazarus 4.8 **and** 5.0rc1 on
+  even though `Tree.Font` is correct. Exists in Lazarus 4.8 **and** 5.0RC1 on
   win32 (5.0's `SetCanvasScaleFactor`/`GetCanvasScaleFactor` are no-ops on
   win32, only implemented for gtk3/cocoa/qt5). Reported as
   https://gitlab.com/freepascal.org/lazarus/lazarus/-/work_items/42702, fixed
-  upstream in 4ca245a455, locally by patch 0011.
+  upstream in 4ca245a455 and in 5.0RC2 (69711bcc13), for 4.8 by patch 0011. The
+  5.0 version of 0011 only covers the header bitmap.
 - Application-side workaround (form's `OnChangeBounds`, on `PixelsPerInch`
   change): `VT.ParentFont := False; VT.Font.PixelsPerInch := Screen.PixelsPerInch;
   VT.Font.Height := -MulDiv(Form.Font.Size, PixelsPerInch, 72);`
