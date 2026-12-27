@@ -3,7 +3,7 @@
 # Pulls the HeidiSQL translations from Transifex, downloads the LCL translations
 # from the Lazarus repository, and compiles both to .mo files in extra/locale/.
 #
-# Usage: ./update-translations.sh [lazarus-branch-or-tag]   (default: fixes_4)
+# Usage: ./update-translations.sh [lazarus-branch-or-tag]   (default: fixes_5)
 #
 # Runs on Linux and in Git Bash on Windows. Needs curl and these tools on PATH:
 # - tx: Transifex CLI, https://github.com/transifex/cli
@@ -18,7 +18,7 @@ set -euo pipefail
 # Plain English tool output, avoids broken umlauts in localized msgfmt messages
 export LC_ALL=C
 
-lazarus_ref="${1:-fixes_4}"
+lazarus_ref="${1:-fixes_5}"
 lazarus_api="https://gitlab.com/api/v4/projects/freepascal.org%2Flazarus%2Flazarus/repository"
 locale_dir="extra/locale"
 
