@@ -42,45 +42,53 @@ jobs:
 
         # The installer is downloaded to ~/lazarus-installers, served by actions/cache.
         # Bump the cache key when changing the installer URL in this step.
-        - name: Cache Lazarus 4.8 installer (Windows)
+        - name: Cache Lazarus 5.0 installer (Windows)
           if: ${{ matrix.operating-system == 'windows-latest' }}
           uses: actions/cache@v6
           with:
             path: ~/lazarus-installers
-            key: lazarus48-installers-win64-fpc-3.2.2
-        - name: Install Lazarus 4.8 (Windows)
+            key: lazarus50rc2-installers-win64-fpc-3.2.4
+        - name: Install Lazarus 5.0 (Windows)
           if: ${{ matrix.operating-system == 'windows-latest' }}
           shell: pwsh
           run: |
-            $installer = "$env:USERPROFILE\lazarus-installers\lazarus-4.8.exe"
+            $installer = "$env:USERPROFILE\lazarus-installers\lazarus-5.0RC2.exe"
             New-Item -ItemType Directory -Force -Path (Split-Path $installer) | Out-Null
             if (-not (Test-Path $installer) -or (Get-Item $installer).Length -lt 100MB) {
-              curl.exe -L --retry 3 -o $installer "https://sourceforge.net/projects/lazarus/files/Lazarus%20Windows%2064%20bits/Lazarus%204.8/lazarus-4.8-fpc-3.2.2-win64.exe/download"
+              curl.exe -L --retry 3 -o $installer "https://sourceforge.net/projects/lazarus/files/Lazarus%20Windows%2064%20bits/Lazarus%205.0RC2/lazarus-5.0RC2-fpc-3.2.4-win64.exe/download"
             }
             if ((Get-Item $installer).Length -lt 100MB) { throw "Lazarus installer download failed: file too small" }
             $lazarusDir = "${env:RUNNER_TEMP}\lazarus"
             Start-Process -FilePath $installer -ArgumentList "/VERYSILENT", "/SP-", "/SUPPRESSMSGBOXES", "/DIR=$lazarusDir" -Wait -NoNewWindow
             Add-Content -Path $env:GITHUB_PATH -Value $lazarusDir
-            Add-Content -Path $env:GITHUB_PATH -Value "$lazarusDir\fpc\3.2.2\bin\x86_64-win64"
+            Add-Content -Path $env:GITHUB_PATH -Value "$lazarusDir\fpc\3.2.4\bin\x86_64-win64"
+
+        # unix2dos + --binary: the installed Lazarus sources have CRLF line endings
+        - name: Patch Lazarus 5.0 (Windows)
+          if: ${{ matrix.operating-system == 'windows-latest' }}
+          run: |
+            for p in extra/lazarus-patches/5.0/*.patch; do
+              unix2dos < "$p" | patch --binary -d "$RUNNER_TEMP/lazarus" -p1
+            done
 
         # The installers are downloaded to ~/lazarus-installers, served by actions/cache.
         # Bump the cache key when changing the installer URLs in this step.
-        - name: Cache Lazarus 4.8 installers (macOS)
+        - name: Cache Lazarus 5.0 installers (macOS)
           if: ${{ matrix.operating-system == 'macos-15' }}
           uses: actions/cache@v6
           with:
             path: ~/lazarus-installers
-            key: lazarus48-installers-macos-fpc-3.2.4rc1a
-        - name: Install Lazarus 4.8 (macOS)
+            key: lazarus50rc2-installers-macos-fpc-3.2.4rc2
+        - name: Install Lazarus 5.0 (macOS)
           if: ${{ matrix.operating-system == 'macos-15' }}
           run: |
             INSTALLER_CACHE="$HOME/lazarus-installers"
             mkdir -p "$INSTALLER_CACHE"
             if [ ! -s "$INSTALLER_CACHE/fpc.dmg" ]; then
-              wget -q "https://sourceforge.net/projects/lazarus/files/Lazarus%20macOS%20x86-64/Lazarus%204.8/fpc-3.2.4rc1a.intelarm64-macosx.dmg" -O "$INSTALLER_CACHE/fpc.dmg"
+              wget -q "https://sourceforge.net/projects/lazarus/files/Lazarus%20macOS%20x86-64/Lazarus%205.0RC2/fpc-3.2.4rc2.intelarm64-macosx.dmg" -O "$INSTALLER_CACHE/fpc.dmg"
             fi
             if [ ! -s "$INSTALLER_CACHE/lazarus.zip" ]; then
-              wget -q "https://sourceforge.net/projects/lazarus/files/Lazarus%20macOS%20aarch64/Lazarus%204.8/lazarus-darwin-aarch64-4.8.zip" -O "$INSTALLER_CACHE/lazarus.zip"
+              wget -q "https://sourceforge.net/projects/lazarus/files/Lazarus%20macOS%20aarch64/Lazarus%205.0RC2/lazarus-darwin-aarch64-5.0RC2.zip" -O "$INSTALLER_CACHE/lazarus.zip"
             fi
             sudo hdiutil attach "$INSTALLER_CACHE/fpc.dmg"
             FPC_VOL=$(ls -d /Volumes/fpc* | head -1)
@@ -93,19 +101,17 @@ jobs:
             sudo ln -sf "$RUNNER_TEMP/lazarus/lazbuild" /usr/local/bin/lazbuild
             echo "$RUNNER_TEMP/lazarus" >> $GITHUB_PATH
 
-        - name: Patch Lazarus 4.8 (macOS)
+        - name: Patch Lazarus 5.0 (macOS)
           if: ${{ matrix.operating-system == 'macos-15' }}
           run: |
             LAZARUS_DIR="$RUNNER_TEMP/lazarus"
             test -f "$LAZARUS_DIR/lcl/include/lclintf.inc"
-            for p in "$GITHUB_WORKSPACE"/extra/lazarus-patches/4.8/*.patch; do
+            for p in "$GITHUB_WORKSPACE"/extra/lazarus-patches/5.0/*.patch; do
               patch -d "$LAZARUS_DIR" -p1 --dry-run < "$p"
               patch -d "$LAZARUS_DIR" -p1 < "$p"
             done
-            grep -Fq "LCLIntf.SetCanvasScaleFactor(NodeBitmap.Canvas.Handle, ScaleFactor);" "$LAZARUS_DIR/components/virtualtreeview/laz.virtualtrees.pas"
-            grep -Fq "CGContextScaleCTM(ctx.CGContext, AScaleRatio, AScaleRatio);" "$LAZARUS_DIR/lcl/interfaces/cocoa/cocoalclintf.inc"
 
-        - name: Install Lazarus 4.8 (Ubuntu)
+        - name: Install Lazarus 5.0 (Ubuntu)
           if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
           uses: ./.github/actions/setup-lazarus-linux
           with:
@@ -271,7 +277,7 @@ jobs:
             name: linux-x64-qt5
             path: out/qt5/heidisql
 
-        - name: Install Qt6 + libqt6pas and patch Lazarus 4.8 (Ubuntu)
+        - name: Install Qt6 + libqt6pas and patch Lazarus 5.0 (Ubuntu)
           if: ${{ matrix.operating-system == 'ubuntu-26.04' }}
           uses: ./.github/actions/setup-qt6-linux
 
@@ -421,17 +427,17 @@ jobs:
           with:
             fetch-depth: 0
 
-        - name: Install Lazarus 4.8 (ARM64)
+        - name: Install Lazarus 5.0 (ARM64)
           uses: ./.github/actions/setup-lazarus-linux
           with:
             arch: arm64
 
-        - name: Install Qt6 + libqt6pas and patch Lazarus 4.8 (ARM64)
+        - name: Install Qt6 + libqt6pas and patch Lazarus 5.0 (ARM64)
           uses: ./.github/actions/setup-qt6-linux
 
         - name: Build HeidiSQL (Linux ARM64 QT6)
           run: |
-            echo Building with QT6 on ARM64 using Lazarus 4.8
+            echo Building with QT6 on ARM64 using Lazarus 5.0
             make build-qt6arm
 
         - name: Upload binaries QT6 ARM64

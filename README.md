@@ -21,15 +21,15 @@ Ansgar
 ![HeidiSQL GTK2 running on Ubuntu Linux 22.04](https://www.heidisql.com/images/screenshots/linux_version_datagrid.png)
 
 ### Building
-Install Lazarus 4.8 and FreePascal. Then load the `.lpi` file in the root directory in the Lazarus IDE.
+Install Lazarus 5.0 (currently RC2) with FreePascal 3.2.4. Then load the `.lpi` file in the root directory in the Lazarus IDE.
 Alternatively, use `/usr/bin/lazbuild heidisql.lpi` on the command line.
 
-### Patching Lazarus 4.8
-Local fixes for Lazarus 4.8 live in `extra/lazarus-patches/4.8/`. The CI applies all of them to the
+### Patching Lazarus 5.0
+Local fixes for Lazarus 5.0 live in `extra/lazarus-patches/5.0/`. The CI applies all of them to the
 Lazarus installation before building, and local builds should do the same:
 
 ```bash
-for p in extra/lazarus-patches/4.8/*.patch; do
+for p in extra/lazarus-patches/5.0/*.patch; do
   patch -d /path/to/lazarus -p1 --dry-run < "$p" && patch -d /path/to/lazarus -p1 < "$p"
 done
 ```
@@ -43,8 +43,7 @@ has CRLF line endings, matching the CRLF Lazarus installation for local applicat
 Generate new patches as commits in a git baseline of the local Lazarus installation and export them
 with `git diff`, then convert to CRLF with `unix2dos` before applying locally with `patch --binary`.
 
-The Cocoa patches fix undersized fonts and icons in all VirtualTree controls on retina displays,
-caused by the blit scaling changes in Lazarus 4.6+ (upstream issues #41313/#41299).
+The purpose and upstream status of each patch is described in `extra/lazarus-patches/README.md`.
 
 ### Icons8 copyright
 Icons added in January 2019 are copyright by [Icons8](https://icons8.com). Used with a special permission

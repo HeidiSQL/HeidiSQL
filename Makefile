@@ -1,6 +1,8 @@
 # This need and IFDEF WINDOWS !!
 LAZBUILD ?= $(shell command -v lazbuild)
 OPTS := -B --bm=Release
+# Lazarus 5.0 defaults to GTK3 on Linux
+OPTSGTK2 := --ws=gtk2
 OPTSQT5 := --ws=qt5
 OPTSQT6 := --ws=qt6
 LPI := heidisql.lpi
@@ -54,7 +56,7 @@ run-win64:
 
 build-gtk2:
 	@echo "=== Building GTK2"
-	bash ./lazbuild-with-buildnr.sh $(LAZBUILD) $(OPTS) $(LPI)
+	bash ./lazbuild-with-buildnr.sh $(LAZBUILD) $(OPTS) $(OPTSGTK2) $(LPI)
 	@mkdir -p ./out/gtk2
 	@mv -v $(BIN) $(BINGTK)
 

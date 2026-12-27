@@ -1,9 +1,10 @@
 # Local Lazarus patches
 
 Patches against the installed Lazarus sources, one directory
-per Lazarus release: `4.8/` (FPC 3.2.2, used by CI) and `5.0/` (made against
-5.0RC2 with FPC 3.2.4, not used by CI yet). FPC patches live in
-`../fpc-patches/`. Format: git diff relative to the Lazarus root, applied in
+per Lazarus release: `5.0/` (5.0RC2 with FPC 3.2.4, used by CI on all
+platforms) and `4.8/` (FPC 3.2.2, to be deleted once CI was green with 5.0).
+FPC patches live in `../fpc-patches/`, they are not applied by CI: the build
+uses the patched mssql units in `../fpc-src/`. Format: git diff relative to the Lazarus root, applied in
 file-name order; check with `git -C <lazarus-dir> apply --check <patch>`
 (or `-R` to verify an applied patch). Never edit installed sources only:
 always keep the patch file here.
