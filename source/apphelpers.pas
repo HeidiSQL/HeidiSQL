@@ -5400,8 +5400,8 @@ NumberChars := ['0'..'9', FormatSettings.DecimalSeparator, FormatSettings.Thousa
 
 LibHandleUser32 := LoadLibrary('User32.dll');
 
-{$IFDEF WINDOWS}
-// FPC 3.2's openssl unit only knows OpenSSL 1.x names on Windows. Use the shipped OpenSSL 3 for HTTPS.
+{$IF DEFINED(WINDOWS) AND (FPC_FULLVERSION<30203)}
+// FPC 3.2.2's openssl unit only knows OpenSSL 1.x names on Windows. Use the shipped OpenSSL 3 for HTTPS.
 DLLSSLName := 'libssl-3-x64.dll';
 DLLUtilName := 'libcrypto-3-x64.dll';
 {$ENDIF}
