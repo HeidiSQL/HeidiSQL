@@ -252,7 +252,6 @@ begin
     if not Conn.HexPostfix.IsEmpty then
       Delete(text, Length(text) - Length(Conn.HexPostfix) + 1, Length(Conn.HexPostfix));
     MemoText.Text := FormatHex(text);
-    MemoText.SelectAll;
     Modified := False;
     Exit;
   end;
@@ -281,7 +280,6 @@ begin
 
   // SynEdit swallows one trailing linebreak. Add one, so an existing one is shown as an empty last line, and kept in GetText
   MemoText.Text := text + GetLineBreak(FDetectedLineBreaks);
-  MemoText.SelectAll;
   Modified := False;
 end;
 

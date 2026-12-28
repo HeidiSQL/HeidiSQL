@@ -1358,10 +1358,6 @@ begin
   Editor := TfrmTextEditor.Create(FTree);
   Editor.SetFont(MainForm.SynMemoQuery.Font);
   Editor.SetText(FEdit.Text);
-  if FEdit.HandleAllocated then begin
-    Editor.MemoText.SelStart := FEdit.SelStart;
-    Editor.MemoText.SelEnd := FEdit.SelStart + FEdit.SelLength;
-  end;
   Editor.SetTitleText(TitleText);
   Editor.Modified := FEdit.Modified;
   Editor.SetMaxLength(FMaxLength);
