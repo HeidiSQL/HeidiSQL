@@ -229,6 +229,9 @@ begin
     Exit(String(Bin));
   end;
   Result := MemoText.Text;
+  // SynEdit terminates every line with a linebreak, including the last one. See issue #2678 on GitHub
+  if Result.EndsWith(sLineBreak) then
+    SetLength(Result, Length(Result) - Length(sLineBreak));
   // Convert linebreaks back to selected
   LB := GetLineBreak(FSelectedLineBreaks);
   if LB <> CRLF then
@@ -276,7 +279,8 @@ begin
     btnCustomizeHighlighter.Enabled := True;
   end;
 
-  MemoText.Text := text;
+  // SynEdit swallows one trailing linebreak. Add one, so an existing one is shown as an empty last line, and kept in GetText
+  MemoText.Text := text + GetLineBreak(FDetectedLineBreaks);
   MemoText.SelectAll;
   Modified := False;
 end;
@@ -310,7 +314,7 @@ begin
   else
     MaxLen := FormatNumber(FMaxLength);
   CursorPos := FormatNumber(MemoText.CaretY) + ':' + FormatNumber(MemoText.CaretX);
-  lblTextLength.Caption := f_('%s characters (max: %s), %s lines, cursor at %s', [FormatNumber(MemoText.GetTextLen), MaxLen, FormatNumber(MemoText.Lines.Count), CursorPos]);
+  lblTextLength.Caption := f_('%s characters (max: %s), %s lines, cursor at %s', [FormatNumber(Length(GetText)), MaxLen, FormatNumber(MemoText.Lines.Count), CursorPos]);
   if MemoText.ReadOnly then
     lblTextLength.Caption := lblTextLength.Caption + ', ' + _('read-only');
 end;
@@ -560,6 +564,7 @@ end;
 procedure TfrmTextEditor.btnLoadTextClick(Sender: TObject);
 var
   d: TExtFileOpenDialog;
+  Content: String;
 begin
   AppSettings.ResetPath;
   d := TExtFileOpenDialog.Create(Self);
@@ -582,9 +587,10 @@ begin
   d.EncodingIndex := AppSettings.ReadInt(asFileDialogEncoding, Self.Name);
   if d.Execute then try
     Screen.Cursor := crHourglass;
-    MemoText.Text := ReadTextFile(d.FileName, MainForm.GetEncodingByName(d.Encodings[d.EncodingIndex]));
-    if (FMaxLength > 0) and (Length(MemoText.Text) > FMaxLength) then
-      MemoText.Text := Copy(MemoText.Text, 1, FMaxLength);
+    Content := ReadTextFile(d.FileName, MainForm.GetEncodingByName(d.Encodings[d.EncodingIndex]));
+    if (FMaxLength > 0) and (Length(Content) > FMaxLength) then
+      Content := Copy(Content, 1, FMaxLength);
+    MemoText.Text := Content + sLineBreak;
     // Assigning Text does not fire OnChange
     MemoTextChange(Self);
     AppSettings.WriteInt(asFileDialogEncoding, d.EncodingIndex, Self.Name);
