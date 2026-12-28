@@ -74,9 +74,12 @@ its window still has the old size. VT handled the `LM_SIZE` simulated by
 the horizontal one, Windows reported the old size back, which reset the LCL
 bounds, and `WMSize` started over. 0013 ignores the simulated messages (no
 `Size_SourceIsInterface` flag), the widgetset sends another one after the real
-resize. Reported with this patch as
-https://gitlab.com/freepascal.org/lazarus/lazarus/-/work_items/42856, `main` is
-affected, too (2026-12-27). Drop 0013 once a release contains a fix.
+resize. Win32 only: on gtk2 the same check makes scrollbars disappear after
+resizing, and gtk2, gtk3 and Qt6 do not have the recursion.
+
+Reported as https://gitlab.com/freepascal.org/lazarus/lazarus/-/work_items/42856.
+Fixed in Lazarus main by 6efb748623 and d581d44653 (2026-12-28), 0013 is the same
+code. Drop it once a release contains both commits.
 
 ## Upstream fix without local patch: VT node heights on DPI change
 
