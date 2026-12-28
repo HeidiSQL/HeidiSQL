@@ -17,6 +17,7 @@ const
   // Style and index constants from winuser.h, same reason as above.
   WS_EX_COMPOSITED = $02000000;
   GWL_EXSTYLE = -20;
+  WM_SETREDRAW = $000B;
 
 {$IFDEF WINDOWS}
 // user32 imports, same reason as above.
@@ -47,6 +48,8 @@ type
       // flicker on live window resizes. Re-applied on each show and DPI
       // change, as the bit is lost when a handle was recreated.
       procedure PreventStatusbarFlicker;
+      // Suspends or resumes painting of all visible controls on the form
+      procedure SetControlsRedraw(Enable: Boolean);
     public
       constructor Create(AOwner: TComponent); override;
       // Applies the tree font/height fixes for the given DPI and fires
@@ -240,14 +243,52 @@ begin
 end;
 
 procedure TExtForm.WMDPIChanged(var Msg: TLMessage);
+var
+  NewDPI: Integer;
 begin
-  // Let the LCL scale fonts and bounds first (AutoAdjustLayout inside
-  // TCustomForm.WMDPIChanged); the new DPI comes directly from the message.
-  inherited;
-  ApplyDPIFix((Msg.wParam shr 16) and $FFFF);
-  // A DPI change can recreate window handles, re-apply, see PreventStatusbarFlicker
-  PreventStatusbarFlicker;
+  // The new DPI comes directly from the message
+  NewDPI := (Msg.wParam shr 16) and $FFFF;
+  SetControlsRedraw(False);
+  try
+    // Scale the form font before the LCL does: AutoAdjustLayout scales the
+    // innermost controls first, and then each parent passes its changed font
+    // down again, so nested controls get a new font once per nesting level.
+    // With the form font passed down first, these later changes are no-ops.
+    Font.BeginUpdate;
+    try
+      ScaleFontsPPI(NewDPI, NewDPI / PixelsPerInch);
+    finally
+      Font.EndUpdate;
+    end;
+    // Let the LCL scale fonts and bounds (AutoAdjustLayout inside
+    // TCustomForm.WMDPIChanged)
+    inherited;
+    ApplyDPIFix(NewDPI);
+    // A DPI change can recreate window handles, re-apply, see PreventStatusbarFlicker
+    PreventStatusbarFlicker;
+  finally
+    SetControlsRedraw(True);
+  end;
 end;
+
+procedure TExtForm.SetControlsRedraw(Enable: Boolean);
+{$IFDEF WINDOWS}
+var
+  i: Integer;
+begin
+  // Applied to the controls, not to the form itself: WM_SETREDRAW temporarily
+  // hides the window, which has side effects on a top level window.
+  for i := 0 to ControlCount - 1 do begin
+    if (Controls[i] is TWinControl) and Controls[i].Visible and TWinControl(Controls[i]).HandleAllocated then
+      SendMessage(TWinControl(Controls[i]).Handle, WM_SETREDRAW, WPARAM(Enable), 0);
+  end;
+  if Enable then
+    RedrawWindow(Handle, nil, 0, RDW_INVALIDATE or RDW_ERASE or RDW_FRAME or RDW_ALLCHILDREN or RDW_UPDATENOW);
+end;
+{$ELSE}
+begin
+end;
+{$ENDIF}
 
 procedure TExtForm.DoShow;
 begin

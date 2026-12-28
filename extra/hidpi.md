@@ -33,3 +33,8 @@ Verified with a local test project `dpi` and an instrumented copy `dpi-test`
   the system-DPI theme handle; true-size parts are not stretched to the rect.
   See patch 0012 in `lazarus-patches/README.md`.
 - Header font: see "Open item" in `lazarus-patches/README.md`.
+- **Speed and flicker of a DPI change:** `AutoAdjustLayout` scales children
+  before parents, and each parent then passes its font down again, so nested
+  controls get a new font once per nesting level. `TExtForm.WMDPIChanged` scales
+  the form font first, which makes the later passes no-ops (table editor: 0.8s
+  -> 0.5s), and suspends painting of the controls via `WM_SETREDRAW` meanwhile.
